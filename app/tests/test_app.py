@@ -1,5 +1,7 @@
 import html
 
+import pytest
+
 from app import app
 
 VALID_FORM = {
@@ -84,6 +86,25 @@ def test_locally_invalid_zip_does_not_call_lookup(monkeypatch):
     response = app.test_client().post("/", data={**VALID_FORM, "zip_code": "999999"})
     assert calls == []
     assert b"Zip code must be a valid German postal code." in response.data
+
+
+# A German postal code is exactly 5 digits. Other input must not be turned into a number that
+# happens to be a real code (e.g. "1067" -> 01067 Dresden).
+@pytest.mark.parametrize("zip_code", ["1067", "001067", "10_115", "+10115", "١٠١١٥"])
+def test_zip_that_is_not_five_digits_shows_error(monkeypatch, zip_code):
+    import app as app_module
+
+    calls = []
+
+    def lookup(zip_code):
+        calls.append(zip_code)
+        return {"status": "unavailable"}
+
+    monkeypatch.setattr(app_module, "lookup_postal_code", lookup)
+    response = app.test_client().post("/", data={**VALID_FORM, "zip_code": zip_code})
+    assert calls == []
+    assert b"Zip code must be a valid German postal code." in response.data
+    assert b"Building characteristics saved." not in response.data
 
 
 def test_unknown_zip_error_shows_together_with_other_errors(monkeypatch):
