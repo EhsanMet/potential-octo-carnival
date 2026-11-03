@@ -1,10 +1,13 @@
-import re
-
 from flask import Flask, render_template, request
 
 from services.postal_lookup import lookup_postal_code
 from validators.bill import ENERGY_CARRIERS, parse_cost, parse_date, validate_utility_bill
-from validators.building import HEATING_TYPES, WINDOW_TYPES, validate_building_characteristics
+from validators.building import (
+    HEATING_TYPES,
+    WINDOW_TYPES,
+    parse_zip_code,
+    validate_building_characteristics,
+)
 
 app = Flask(__name__)
 
@@ -30,9 +33,7 @@ def building_form():
     values = {field: request.form.get(field, "") for field in FIELDS}
     result = None
     if request.method == "POST":
-        # A postal code is exactly 5 digits; int() alone would also accept "1067", "10_115" or "+10115".
-        zip_text = values["zip_code"].strip()
-        zip_code = int(zip_text) if re.fullmatch(r"[0-9]{5}", zip_text) else None
+        zip_code = parse_zip_code(values["zip_code"])
         result = validate_building_characteristics(
             zip_code=zip_code,
             area=_to_int(values["area"]),

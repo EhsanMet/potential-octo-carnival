@@ -1,3 +1,5 @@
+import re
+
 from validators.common import is_integer
 
 GERMANY_ZIP_MIN = 1067
@@ -8,6 +10,12 @@ BUILDING_AGE_MAX = 300
 
 HEATING_TYPES = ["Gas", "Oil", "District heating", "Heat pump", "Electric", "Wood/pellets", "Other"]
 WINDOW_TYPES = ["1 layer", "2 layers", "3 layers"]
+
+
+def parse_zip_code(text):
+    # A German postal code is exactly 5 digits; int() alone would also accept "1067", "10_115" or "+10115".
+    text = text.strip()
+    return int(text) if re.fullmatch(r"[0-9]{5}", text) else None
 
 
 def validate_zip_code(zip_code):
