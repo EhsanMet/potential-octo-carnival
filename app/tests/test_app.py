@@ -115,3 +115,103 @@ def test_unknown_zip_error_shows_together_with_other_errors(monkeypatch):
     page = html.unescape(response.get_data(as_text=True))
     assert "This postal code doesn't exist." in page
     assert "Area must be a whole number" in page
+
+
+# Ticket 004: a successful save keeps the form's values in the session, so the assessment can use
+# the building and the bill together.
+def test_valid_building_is_stored_in_session():
+    client = app.test_client()
+    client.post("/", data=VALID_FORM)
+    with client.session_transaction() as session:
+        assert session["building"] == VALID_FORM
+
+
+def test_invalid_building_is_not_stored_in_session():
+    client = app.test_client()
+    client.post("/", data={**VALID_FORM, "area": "abc"})
+    with client.session_transaction() as session:
+        assert "building" not in session
+
+
+def test_unknown_postal_code_is_not_stored_in_session(monkeypatch):
+    import app as app_module
+
+    monkeypatch.setattr(app_module, "lookup_postal_code", lambda zip_code: {"status": "not_found"})
+    client = app.test_client()
+    client.post("/", data=VALID_FORM)
+    with client.session_transaction() as session:
+        assert "building" not in session
+
+
+def test_invalid_building_keeps_previously_saved_values():
+    client = app.test_client()
+    client.post("/", data=VALID_FORM)
+    client.post("/", data={**VALID_FORM, "area": "abc"})
+    with client.session_transaction() as session:
+        assert session["building"] == VALID_FORM
+
+
+def test_saving_building_again_replaces_stored_values():
+    client = app.test_client()
+    client.post("/", data=VALID_FORM)
+    client.post("/", data={**VALID_FORM, "area": "80"})
+    with client.session_transaction() as session:
+        assert session["building"]["area"] == "80"
+
+
+def test_building_is_stored_when_lookup_unavailable(monkeypatch):
+    import app as app_module
+
+    monkeypatch.setattr(app_module, "lookup_postal_code", lambda zip_code: {"status": "unavailable"})
+    client = app.test_client()
+    client.post("/", data=VALID_FORM)
+    with client.session_transaction() as session:
+        assert session["building"] == VALID_FORM
+
+
+def test_post_with_errors_shows_typed_values_not_stored_ones():
+    client = app.test_client()
+    client.post("/", data=VALID_FORM)
+    response = client.post("/", data={**VALID_FORM, "area": "abc"})
+    assert b'value="abc"' in response.data
+    assert b'value="120"' not in response.data
+
+
+def test_building_form_is_filled_from_session():
+    client = app.test_client()
+    with client.session_transaction() as session:
+        session["building"] = {**VALID_FORM, "area": "87"}
+    response = client.get("/")
+    assert b'value="87"' in response.data
+    assert b"<option selected>2 layers</option>" in response.data
+
+
+def test_valid_bill_is_stored_in_session():
+    client = app.test_client()
+    client.post("/bill", data=VALID_BILL)
+    with client.session_transaction() as session:
+        assert session["bill"] == VALID_BILL
+
+
+def test_invalid_bill_is_not_stored_in_session():
+    client = app.test_client()
+    client.post("/bill", data={**VALID_BILL, "end_date": "2025-03-31"})
+    with client.session_transaction() as session:
+        assert "bill" not in session
+
+
+def test_bill_form_is_filled_from_session():
+    client = app.test_client()
+    with client.session_transaction() as session:
+        session["bill"] = {**VALID_BILL, "consumption_kwh": "9876"}
+    response = client.get("/bill")
+    assert b'value="9876"' in response.data
+
+
+def test_building_and_bill_are_stored_together():
+    client = app.test_client()
+    client.post("/", data=VALID_FORM)
+    client.post("/bill", data=VALID_BILL)
+    with client.session_transaction() as session:
+        assert session["building"] == VALID_FORM
+        assert session["bill"] == VALID_BILL
