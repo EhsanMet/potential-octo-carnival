@@ -2,40 +2,109 @@
 
 _For the Coding with AI course_
 
-## Problem
+**Live version:** https://potential-octo-carnival.onrender.com/
+
+## What this is
 
 "My bill is expensive and the options are too complex to compare."
 
-## MVP concept
+This is a web app for people in Germany who want to lower their energy bill but don't know which
+improvement would help most. It asks for two things:
 
-A web app that takes the user's utility bill and their building's characteristics, and
-suggests improvements based on them.
+- **The building** (`/`): postal code, living area in m², building age, heating type and windows
+  type. The postal code is checked with [Zippopotam.us](https://docs.zippopotam.us/docs/v1/), and
+  the page shows the town, state and coordinates.
+- **The utility bill** (`/bill`): energy carrier, billing period, consumption in kWh and total cost.
 
-## Status
+Both forms remember what you saved, so the next step can use them together. That next step,
+suggesting improvements, is not built yet (see [What it does not do yet](#what-it-does-not-do-yet)).
 
-Ticket 001 (building characteristics form, `/`) and ticket 002 (utility bill entry, `/bill`) are
-implemented as one small Flask app, sharing the same look (floating labels, round Save button) and
-a nav link between the pages. The app code lives in `app/`; `docs/tickets/` holds only the ticket
-and spec documents.
+## Before you start
 
-The building form checks the postal code with [Zippopotam.us](https://docs.zippopotam.us/docs/v1/)
-and shows the town, state and coordinates. An unknown code blocks saving; if Zippopotam is down,
-the app falls back to a local format check and saves with a note.
+- **Python 3.13.** The app was tested with Python 3.13.1 on Windows 11.
+- **git**, to clone the repository.
+- **An internet connection** for the postal-code check. Without it, the app still works: it falls
+  back to checking the format of the code and saves with a note.
+- **No accounts or API keys** are needed to run it on your computer. Zippopotam.us needs no key.
+- **`SECRET_KEY`** (an environment variable) signs the session cookie that remembers your form
+  values. You can leave it out locally, and the app then uses a development key from the code.
+  On a real deployment (this one runs on Render), you **must** set it to a long random value.
 
-Not built yet: the improvement-suggestion engine, and saving data between steps.
+`requirements.txt` doesn't pin versions. The last tested set was Flask 3.1.3, gunicorn 27.0.1 and
+pytest 9.2.0.
 
-## Running it
+## How to run it
+
+These commands are for Windows PowerShell. They were copied from a fresh clone, along with the
+lines they print.
 
 ```
+git clone https://github.com/EhsanMet/potential-octo-carnival.git
+cd potential-octo-carnival
+python -m venv .venv
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 cd app
 python -m pytest
 python app.py
 ```
 
-Then open http://127.0.0.1:5000.
+On macOS or Linux, use `python3 -m venv .venv` and `source .venv/bin/activate` instead.
 
-## Tickets
+Stop the app with `Ctrl+C`.
 
-- [001 — Building characteristics input form](docs/tickets/001-building-characteristics-form/ticket.md)
-- [002 — Utility bill entry form](docs/tickets/002-utility-bill-entry/ticket.md)
+## How to know it worked
+
+**The tests:** `python -m pytest` ends with this line (the time will differ):
+
+```
+============================= 159 passed in 0.78s =============================
+```
+
+**The app:** `python app.py` prints:
+
+```
+ * Serving Flask app 'app'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5000
+Press CTRL+C to quit
+```
+
+Then open http://127.0.0.1:5000 in your browser:
+
+1. You see the **Building characteristics** form. Enter postal code `10115`, area `120`, age
+   `40`, heating `Gas`, windows `2 layers` and press Save. A green box says **"Building
+   characteristics saved."** Below it you see **📍 10115 Berlin, Berlin** and the coordinates
+   **52.532, 13.3922**.
+2. Try postal code `12000`. It has the right format but doesn't exist, so you get **"This postal
+   code doesn't exist. Please check it."** and nothing is saved. A code outside the German range,
+   like `99999`, gives **"Zip code must be a valid German postal code."** instead.
+3. Click **Utility bill** in the menu at the top. Enter `Gas`, from `2025-01-01` to `2025-12-31`,
+   `15000` kWh, cost `1800,00`, and press Save. You see **"Utility bill saved."**
+4. Click **Building** in the menu. The form is still filled in with the values you saved in step 1.
+
+## What it does not do yet
+
+- **No suggestions.** There's no results page, no energy-use calculation and no improvement
+  suggestions yet. That's the main point of the MVP, and it's the next piece of work.
+- **The heating types aren't matched to suggestions yet.** The list (Gas, Oil, District heating,
+  Heat pump, Electric, Wood/pellets, Other) was chosen before the suggestion logic exists, so it
+  may change.
+- **Data only lives in your browser.** The saved values are kept in a session cookie, not in a
+  database. They're gone when you close the browser, clear cookies or switch device.
+- **Germany only.** Postal codes and the Zippopotam lookup are for Germany.
+- **Errors only appear after you press Save.** The forms are checked on the server, not while you
+  type (see the ADR below for why).
+- **The town and coordinates aren't saved.** They're only shown after saving the building form.
+
+## Where the decisions live
+
+- **Architecture decisions (ADRs):**
+  - [ADR 0001 — Server-rendered Flask forms, validated on the server](docs/adr/0001-server-rendered-flask-forms.md)
+- **Tickets and specs** (what each step had to do, and its exact rules):
+  - 001 — Building characteristics form: [ticket](docs/tickets/001-building-characteristics-form/ticket.md) · [spec](docs/tickets/001-building-characteristics-form/spec.md)
+  - 002 — Utility bill entry form: [ticket](docs/tickets/002-utility-bill-entry/ticket.md) · [spec](docs/tickets/002-utility-bill-entry/spec.md)
+  - 004 — Link the forms via the session: [ticket](docs/tickets/004-link-forms-session/ticket.md) · [spec](docs/tickets/004-link-forms-session/spec.md)
+  - 003 — The postal-code lookup was built without a ticket file. Its rules are in the commit
+    history and in `app/services/postal_lookup.py`.
