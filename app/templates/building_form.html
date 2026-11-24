@@ -11,7 +11,7 @@
     {% set location = result.location %}
     {% if location and location.status == "found" %}
       <p class="location">
-        📍 {{ location.post_code }} {{ location.place }}, {{ location.state }}<br>
+        📍 {{ location.postal_code }} {{ location.place }}, {{ location.state }}<br>
         {% if location.latitude is not none and location.longitude is not none %}
           {{ location.latitude }}, {{ location.longitude }}
         {% else %}
@@ -25,10 +25,10 @@
 
   <form method="post" novalidate>
     <div class="field">
-      <input id="zip_code" name="zip_code" inputmode="numeric" placeholder=" " value="{{ values.zip_code }}">
-      <label for="zip_code">Zip code</label>
+      <input id="postal_code" name="postal_code" inputmode="numeric" placeholder=" " value="{{ values.postal_code }}">
+      <label for="postal_code">Postal code</label>
     </div>
-    {% if errors.zip_code %}<p class="error">{{ errors.zip_code }}</p>{% endif %}
+    {% if errors.postal_code %}<p class="error">{{ errors.postal_code }}</p>{% endif %}
 
     <div class="field">
       <input id="area" name="area" type="number" placeholder=" " value="{{ values.area }}">

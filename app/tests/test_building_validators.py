@@ -8,21 +8,21 @@ from validators.building import (
     validate_building_characteristics,
     validate_heating_type,
     validate_windows_type,
-    validate_zip_code,
+    validate_postal_code,
 )
 
-VALID = dict(zip_code=10115, area=120, building_age=50, heating_type="Gas", windows_type="2 layers")
+VALID = dict(postal_code=10115, area=120, building_age=50, heating_type="Gas", windows_type="2 layers")
 
 
-# Zip code must be within Germany (01067-99998) and an integer.
-@pytest.mark.parametrize("zip_code", [1067, 10115, 20095, 80331, 99998])
-def test_valid_zip_code(zip_code):
-    assert validate_zip_code(zip_code) is True
+# Postal code must be within Germany (01067-99998) and an integer.
+@pytest.mark.parametrize("postal_code", [1067, 10115, 20095, 80331, 99998])
+def test_valid_postal_code(postal_code):
+    assert validate_postal_code(postal_code) is True
 
 
-@pytest.mark.parametrize("zip_code", [0, 999999, -10115, "10115", 10115.5])
-def test_invalid_zip_code(zip_code):
-    assert validate_zip_code(zip_code) is False
+@pytest.mark.parametrize("postal_code", [0, 999999, -10115, "10115", 10115.5])
+def test_invalid_postal_code(postal_code):
+    assert validate_postal_code(postal_code) is False
 
 
 # Area must be an integer, more than 0 and less than 500.
@@ -78,7 +78,7 @@ def test_valid_inputs_show_confirmation():
 @pytest.mark.parametrize(
     "field, bad_value",
     [
-        ("zip_code", 999999),
+        ("postal_code", 999999),
         ("area", 600),
         ("building_age", 350),
         ("heating_type", "Coal"),

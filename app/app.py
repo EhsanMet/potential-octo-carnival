@@ -7,7 +7,7 @@ from validators.bill import ENERGY_CARRIERS, parse_cost, parse_date, validate_ut
 from validators.building import (
     HEATING_TYPES,
     WINDOW_TYPES,
-    parse_zip_code,
+    parse_postal_code,
     validate_building_characteristics,
 )
 
@@ -15,7 +15,7 @@ app = Flask(__name__)
 # The session cookie is signed with this key. Set SECRET_KEY on Render; the fallback is for local use only.
 app.secret_key = os.environ.get("SECRET_KEY", "dev-only-not-secret")
 
-FIELDS = ["zip_code", "area", "building_age", "heating_type", "windows_type"]
+FIELDS = ["postal_code", "area", "building_age", "heating_type", "windows_type"]
 BILL_FIELDS = ["energy_carrier", "start_date", "end_date", "consumption_kwh", "total_cost"]
 
 
@@ -32,13 +32,13 @@ def _add_error(result, field, message):
     result["message"] = " ".join(result["errors"].values())
 
 
-def _check_postal_code(result, zip_code):
+def _check_postal_code(result, postal_code):
     # Only ask Zippopotam about codes that pass the local check. An unknown code blocks saving;
     # if Zippopotam is unavailable, the local check is the backup and the form still saves.
-    if "zip_code" not in result["errors"]:
-        location = lookup_postal_code(zip_code)
+    if "postal_code" not in result["errors"]:
+        location = lookup_postal_code(postal_code)
         if location["status"] == "not_found":
-            _add_error(result, "zip_code", "This postal code doesn't exist. Please check it.")
+            _add_error(result, "postal_code", "This postal code doesn't exist. Please check it.")
         else:
             result["location"] = location
 
@@ -48,15 +48,15 @@ def building_form():
     values = {field: request.form.get(field, "") for field in FIELDS}
     result = None
     if request.method == "POST":
-        zip_code = parse_zip_code(values["zip_code"])
+        postal_code = parse_postal_code(values["postal_code"])
         result = validate_building_characteristics(
-            zip_code=zip_code,
+            postal_code=postal_code,
             area=_to_int(values["area"]),
             building_age=_to_int(values["building_age"]),
             heating_type=values["heating_type"],
             windows_type=values["windows_type"],
         )
-        _check_postal_code(result, zip_code)
+        _check_postal_code(result, postal_code)
         if result["status"] == "confirmed":
             session["building"] = values
     else:

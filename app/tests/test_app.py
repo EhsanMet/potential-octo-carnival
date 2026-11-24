@@ -5,7 +5,7 @@ import pytest
 from app import app
 
 VALID_FORM = {
-    "zip_code": "01067",
+    "postal_code": "01067",
     "area": "120",
     "building_age": "50",
     "heating_type": "Gas",
@@ -62,7 +62,7 @@ def test_valid_submit_shows_location():
 def test_unknown_postal_code_shows_error_and_does_not_save(monkeypatch):
     import app as app_module
 
-    monkeypatch.setattr(app_module, "lookup_postal_code", lambda zip_code: {"status": "not_found"})
+    monkeypatch.setattr(app_module, "lookup_postal_code", lambda postal_code: {"status": "not_found"})
     response = app.test_client().post("/", data=VALID_FORM)
     assert b"Building characteristics saved." not in response.data
     assert "This postal code doesn't exist." in html.unescape(response.get_data(as_text=True))
@@ -72,45 +72,45 @@ def test_unknown_postal_code_shows_error_and_does_not_save(monkeypatch):
 def test_lookup_unavailable_saves_with_backup_note(monkeypatch):
     import app as app_module
 
-    monkeypatch.setattr(app_module, "lookup_postal_code", lambda zip_code: {"status": "unavailable"})
+    monkeypatch.setattr(app_module, "lookup_postal_code", lambda postal_code: {"status": "unavailable"})
     response = app.test_client().post("/", data=VALID_FORM)
     assert b"Building characteristics saved." in response.data
     assert "couldn't verify this postal code right now" in response.get_data(as_text=True)
 
 
-def test_locally_invalid_zip_does_not_call_lookup(monkeypatch):
+def test_locally_invalid_postal_code_does_not_call_lookup(monkeypatch):
     import app as app_module
 
     calls = []
-    monkeypatch.setattr(app_module, "lookup_postal_code", lambda zip_code: calls.append(zip_code))
-    response = app.test_client().post("/", data={**VALID_FORM, "zip_code": "999999"})
+    monkeypatch.setattr(app_module, "lookup_postal_code", lambda postal_code: calls.append(postal_code))
+    response = app.test_client().post("/", data={**VALID_FORM, "postal_code": "999999"})
     assert calls == []
-    assert b"Zip code must be a valid German postal code." in response.data
+    assert b"Postal code must be a valid German postal code." in response.data
 
 
 # A German postal code is exactly 5 digits. Other input must not be turned into a number that
 # happens to be a real code (e.g. "1067" -> 01067 Dresden).
-@pytest.mark.parametrize("zip_code", ["1067", "001067", "10_115", "+10115", "١٠١١٥"])
-def test_zip_that_is_not_five_digits_shows_error(monkeypatch, zip_code):
+@pytest.mark.parametrize("postal_code", ["1067", "001067", "10_115", "+10115", "١٠١١٥"])
+def test_postal_code_that_is_not_five_digits_shows_error(monkeypatch, postal_code):
     import app as app_module
 
     calls = []
 
-    def lookup(zip_code):
-        calls.append(zip_code)
+    def lookup(postal_code):
+        calls.append(postal_code)
         return {"status": "unavailable"}
 
     monkeypatch.setattr(app_module, "lookup_postal_code", lookup)
-    response = app.test_client().post("/", data={**VALID_FORM, "zip_code": zip_code})
+    response = app.test_client().post("/", data={**VALID_FORM, "postal_code": postal_code})
     assert calls == []
-    assert b"Zip code must be a valid German postal code." in response.data
+    assert b"Postal code must be a valid German postal code." in response.data
     assert b"Building characteristics saved." not in response.data
 
 
-def test_unknown_zip_error_shows_together_with_other_errors(monkeypatch):
+def test_unknown_postal_code_error_shows_together_with_other_errors(monkeypatch):
     import app as app_module
 
-    monkeypatch.setattr(app_module, "lookup_postal_code", lambda zip_code: {"status": "not_found"})
+    monkeypatch.setattr(app_module, "lookup_postal_code", lambda postal_code: {"status": "not_found"})
     response = app.test_client().post("/", data={**VALID_FORM, "area": "abc"})
     page = html.unescape(response.get_data(as_text=True))
     assert "This postal code doesn't exist." in page
@@ -136,7 +136,7 @@ def test_invalid_building_is_not_stored_in_session():
 def test_unknown_postal_code_is_not_stored_in_session(monkeypatch):
     import app as app_module
 
-    monkeypatch.setattr(app_module, "lookup_postal_code", lambda zip_code: {"status": "not_found"})
+    monkeypatch.setattr(app_module, "lookup_postal_code", lambda postal_code: {"status": "not_found"})
     client = app.test_client()
     client.post("/", data=VALID_FORM)
     with client.session_transaction() as session:
@@ -162,7 +162,7 @@ def test_saving_building_again_replaces_stored_values():
 def test_building_is_stored_when_lookup_unavailable(monkeypatch):
     import app as app_module
 
-    monkeypatch.setattr(app_module, "lookup_postal_code", lambda zip_code: {"status": "unavailable"})
+    monkeypatch.setattr(app_module, "lookup_postal_code", lambda postal_code: {"status": "unavailable"})
     client = app.test_client()
     client.post("/", data=VALID_FORM)
     with client.session_transaction() as session:

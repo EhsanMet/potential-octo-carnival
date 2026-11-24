@@ -2,8 +2,8 @@ import re
 
 from validators.common import is_integer
 
-GERMANY_ZIP_MIN = 1067
-GERMANY_ZIP_MAX = 99998
+GERMANY_POSTAL_CODE_MIN = 1067
+GERMANY_POSTAL_CODE_MAX = 99998
 
 AREA_MAX = 500
 BUILDING_AGE_MAX = 300
@@ -12,14 +12,14 @@ HEATING_TYPES = ["Gas", "Oil", "District heating", "Heat pump", "Electric", "Woo
 WINDOW_TYPES = ["1 layer", "2 layers", "3 layers"]
 
 
-def parse_zip_code(text):
+def parse_postal_code(text):
     # A German postal code is exactly 5 digits; int() alone would also accept "1067", "10_115" or "+10115".
     text = text.strip()
     return int(text) if re.fullmatch(r"[0-9]{5}", text) else None
 
 
-def validate_zip_code(zip_code):
-    return is_integer(zip_code) and GERMANY_ZIP_MIN <= zip_code <= GERMANY_ZIP_MAX
+def validate_postal_code(postal_code):
+    return is_integer(postal_code) and GERMANY_POSTAL_CODE_MIN <= postal_code <= GERMANY_POSTAL_CODE_MAX
 
 
 def validate_area(area):
@@ -38,10 +38,10 @@ def validate_windows_type(windows_type):
     return windows_type in WINDOW_TYPES
 
 
-def validate_building_characteristics(zip_code, area, building_age, heating_type, windows_type):
+def validate_building_characteristics(postal_code, area, building_age, heating_type, windows_type):
     errors = {}
-    if not validate_zip_code(zip_code):
-        errors["zip_code"] = "Zip code must be a valid German postal code."
+    if not validate_postal_code(postal_code):
+        errors["postal_code"] = "Postal code must be a valid German postal code."
     if not validate_area(area):
         errors["area"] = "Area must be a whole number from 1 to 499 m²."
     if not validate_building_age(building_age):

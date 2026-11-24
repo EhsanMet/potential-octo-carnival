@@ -79,7 +79,7 @@ Then open http://127.0.0.1:5000 in your browser:
    **52.532, 13.3922**.
 2. Try postal code `12000`. It has the right format but doesn't exist, so you get **"This postal
    code doesn't exist. Please check it."** and nothing is saved. A code outside the German range,
-   like `99999`, gives **"Zip code must be a valid German postal code."** instead.
+   like `99999`, gives **"Postal code must be a valid German postal code."** instead.
 3. Click **Utility bill** in the menu at the top. Enter `Gas`, from `2025-01-01` to `2025-12-31`,
    `15000` kWh, cost `1800,00`, and press Save. You see **"Utility bill saved."**
 4. Click **Building** in the menu. The form is still filled in with the values you saved in step 1.

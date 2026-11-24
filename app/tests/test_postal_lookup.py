@@ -51,7 +51,7 @@ def test_found_returns_place_and_coordinates(monkeypatch):
     fake_urlopen(monkeypatch, BERLIN_10115)
     assert lookup_postal_code(10115) == {
         "status": "found",
-        "post_code": "10115",
+        "postal_code": "10115",
         "place": "Berlin",
         "state": "Berlin",
         "latitude": 52.532,
