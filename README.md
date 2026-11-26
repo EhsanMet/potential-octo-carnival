@@ -1,11 +1,15 @@
 # Energy Audit Platform
 
-_For the Coding with AI course_
+A web app for people in Germany that collects their building's details and their energy bill, as
+the first step towards showing which improvement would lower that bill most.
 
 **Try it online, no installation needed:** https://potential-octo-carnival.onrender.com/
 
-Open the link in your browser and fill in the forms. To run it on your own computer instead, see
-[How to run it](#how-to-run-it).
+Open the link in your browser and fill in the forms. It runs on Render's free plan, so the first
+visit after a quiet period can take up to a minute to load. To run it on your own computer instead,
+see [How to run it](#how-to-run-it).
+
+_For the Coding with AI course_
 
 ## What this is
 
