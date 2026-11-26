@@ -109,6 +109,23 @@ Then open http://127.0.0.1:5000 in your browser:
   type (see the ADR below for why).
 - **The town and coordinates aren't saved.** They're only shown after saving the building form.
 
+## How I used AI
+
+I built this with an AI coding assistant (Claude Code). It drafted; I decided and checked.
+
+- **Planning.** It turned my idea into small tickets and suggested fields and rules. I chose the
+  final ones myself, for example building age instead of year built, and server-rendered forms
+  instead of live JavaScript checks (see ADR 0001).
+- **Code and tests.** It wrote most of the Flask code and tests from my specs. Before keeping a
+  change, I ran the tests and tried the form in the browser.
+- **Where I overrode it.** For the postal code bug, I removed the assistant's debugging work and
+  did the steps myself with the course worksheet, then kept the fix and its regression test.
+- **Where it didn't help.** It gave building-physics numbers (heat-loss values, energy class
+  limits) without sources. None of them are in the app. I asked Gemini to check them against
+  official sources.
+- **Code review.** An AI review listed 17 possible issues. I fixed one (one name for the postal
+  code; the same 159 tests passed before and after) and kept the rest as open work.
+
 ## Where the decisions live
 
 - **Architecture decisions (ADRs):**
