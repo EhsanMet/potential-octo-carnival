@@ -97,6 +97,10 @@ Then open http://127.0.0.1:5000 in your browser:
 - **Data only lives in your browser.** The saved values are kept in a session cookie, not in a
   database. They're gone when you close the browser, clear cookies or switch device.
 - **Germany only.** Postal codes and the Zippopotam lookup are for Germany.
+- **Some number formats are handled wrongly.** The cost field accepts `1e3` and `1_000` as
+  1000 €, and rejects the German format `1.234,56`.
+- **A bill that ends today can be rejected late at night.** The live server uses UTC time, so
+  between midnight and 1–2 a.m. German time, "today" is still yesterday there.
 - **Errors only appear after you press Save.** The forms are checked on the server, not while you
   type (see the ADR below for why).
 - **The town and coordinates aren't saved.** They're only shown after saving the building form.
