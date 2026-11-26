@@ -2,7 +2,10 @@
 
 _For the Coding with AI course_
 
-**Live version:** https://potential-octo-carnival.onrender.com/
+**Try it online, no installation needed:** https://potential-octo-carnival.onrender.com/
+
+Open the link in your browser and fill in the forms. To run it on your own computer instead, see
+[How to run it](#how-to-run-it).
 
 ## What this is
 
