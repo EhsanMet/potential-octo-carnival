@@ -9,6 +9,8 @@ Open the link in your browser and fill in the forms. It runs on Render's free pl
 visit after a quiet period can take up to a minute to load. To run it on your own computer instead,
 see [How to run it](#how-to-run-it).
 
+![The building form after saving postal code 81673: the app shows München, Bayern and its coordinates](docs/Screenshot.png)
+
 _For the Coding with AI course_
 
 ## What this is
