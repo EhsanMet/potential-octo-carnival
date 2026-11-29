@@ -6,22 +6,6 @@
   <h1>Building characteristics</h1>
 
   {% set errors = result.errors if result else {} %}
-  {% if result and result.status == "confirmed" %}
-    <p class="confirmed">{{ result.message }}</p>
-    {% set location = result.location %}
-    {% if location and location.status == "found" %}
-      <p class="location">
-        📍 {{ location.postal_code }} {{ location.place }}, {{ location.state }}<br>
-        {% if location.latitude is not none and location.longitude is not none %}
-          {{ location.latitude }}, {{ location.longitude }}
-        {% else %}
-          Coordinates not available.
-        {% endif %}
-      </p>
-    {% elif location %}
-      <p class="location">We couldn't verify this postal code right now, so it was accepted based on its format.</p>
-    {% endif %}
-  {% endif %}
 
   <form method="post" novalidate>
     <div class="field">
@@ -64,6 +48,6 @@
     </div>
     {% if errors.windows_type %}<p class="error">{{ errors.windows_type }}</p>{% endif %}
 
-    <button type="submit">Save</button>
+    <button type="submit">Next</button>
   </form>
 {% endblock %}

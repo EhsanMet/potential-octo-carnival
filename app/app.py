@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import Flask, flash, redirect, render_template, request, session, url_for
 
 from services.benchmark import AN_FACTOR, GEG_CLASSES, compute_benchmark
 from services.postal_lookup import lookup_postal_code
@@ -60,6 +60,11 @@ def building_form():
         _check_postal_code(result, postal_code)
         if result["status"] == "confirmed":
             session["building"] = values
+            # "Next" moves on to the bill. The confirmation and the town travel with the redirect
+            # as one-time messages, shown at the top of the next page.
+            flash(result["message"], "confirmed")
+            flash(result["location"], "location")
+            return redirect(url_for("bill_form"))
     else:
         values = session.get("building", values)
     return render_template(
@@ -85,6 +90,8 @@ def bill_form():
         )
         if result["status"] == "confirmed":
             session["bill"] = values
+            flash(result["message"], "confirmed")
+            return redirect(url_for("results"))
     else:
         values = session.get("bill", values)
     return render_template(

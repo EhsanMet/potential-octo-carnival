@@ -66,6 +66,25 @@
     <a href="{{ url_for('bill_form') }}" {% if request.endpoint == 'bill_form' %}aria-current="page"{% endif %}>Utility bill</a>
     <a href="{{ url_for('results') }}" {% if request.endpoint == 'results' %}aria-current="page"{% endif %}>Results</a>
   </nav>
+  {# One-time messages from the previous page, e.g. "Building characteristics saved." after Next. #}
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    {% if category == "location" %}
+      {% if message.status == "found" %}
+        <p class="location">
+          📍 {{ message.postal_code }} {{ message.place }}, {{ message.state }}<br>
+          {% if message.latitude is not none and message.longitude is not none %}
+            {{ message.latitude }}, {{ message.longitude }}
+          {% else %}
+            Coordinates not available.
+          {% endif %}
+        </p>
+      {% else %}
+        <p class="location">We couldn't verify this postal code right now, so it was accepted based on its format.</p>
+      {% endif %}
+    {% else %}
+      <p class="confirmed">{{ message }}</p>
+    {% endif %}
+  {% endfor %}
 {% block content %}{% endblock %}
 </body>
 </html>
