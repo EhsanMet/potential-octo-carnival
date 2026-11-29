@@ -113,20 +113,24 @@ Then open http://127.0.0.1:5000 in your browser:
 
 ## How I used AI
 
-I built this with an AI coding assistant (Claude Code). It drafted; I decided and checked.
+I'm not a programmer; my background is energy. Most of the code in this project was written by an
+AI coding assistant (Claude Code), not by me. My part was the problem, the decisions and the
+specs, and checking and approving every change before it was kept.
 
 - **Planning.** It turned my idea into small tickets and suggested fields and rules. I chose the
   final ones myself, for example building age instead of year built, and server-rendered forms
   instead of live JavaScript checks (see ADR 0001).
-- **Code and tests.** It wrote most of the Flask code and tests from my specs. Before keeping a
+- **Code and tests.** It wrote the Flask code and the tests from my specs. Before approving a
   change, I ran the tests and tried the form in the browser.
 - **Where I overrode it.** For the postal code bug, I removed the assistant's debugging work and
   did the steps myself with the course worksheet, then kept the fix and its regression test.
 - **Where it didn't help.** It gave building-physics numbers (heat-loss values, energy class
   limits) without sources. None of them are in the app. I asked Gemini to check them against
   official sources.
-- **Code review.** An AI review listed 17 possible issues. I fixed one (one name for the postal
-  code; the same 159 tests passed before and after) and kept the rest as open work.
+- **Code review.** An AI review listed 17 possible issues. I chose to fix one (one name for the
+  postal code; the same 159 tests passed before and after) and kept the rest as open work.
+- **This README.** I wrote it together with the assistant, and I ran every setup command myself
+  from a fresh clone to check that it works.
 
 ## Where the decisions live
 
