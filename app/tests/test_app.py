@@ -13,9 +13,30 @@ VALID_FORM = {
 }
 
 
+# "Next" saves and moves on: the confirmation appears at the top of the next page.
 def test_valid_submit_shows_confirmation():
-    response = app.test_client().post("/", data=VALID_FORM)
+    response = app.test_client().post("/", data=VALID_FORM, follow_redirects=True)
+    assert response.request.path == "/bill"
     assert b"Building characteristics saved." in response.data
+
+
+def test_valid_building_redirects_to_bill():
+    response = app.test_client().post("/", data=VALID_FORM)
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/bill"
+
+
+def test_confirmation_is_shown_only_once():
+    client = app.test_client()
+    client.post("/", data=VALID_FORM, follow_redirects=True)
+    assert b"Building characteristics saved." not in client.get("/bill").data
+
+
+def test_buttons_say_next():
+    for page in ["/", "/bill"]:
+        data = app.test_client().get(page).data
+        assert b'<button type="submit">Next</button>' in data
+        assert b">Save<" not in data
 
 
 def test_non_number_area_shows_error():
@@ -33,8 +54,23 @@ VALID_BILL = {
 
 
 def test_valid_bill_shows_confirmation():
-    response = app.test_client().post("/bill", data=VALID_BILL)
+    client = app.test_client()
+    client.post("/", data=VALID_FORM)
+    response = client.post("/bill", data=VALID_BILL, follow_redirects=True)
+    assert response.request.path == "/results"
     assert b"Utility bill saved." in response.data
+
+
+def test_valid_bill_redirects_to_results():
+    response = app.test_client().post("/bill", data=VALID_BILL)
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/results"
+
+
+def test_invalid_bill_stays_on_bill_page():
+    response = app.test_client().post("/bill", data={**VALID_BILL, "consumption_kwh": "abc"})
+    assert response.status_code == 200
+    assert b"Consumption must be a whole number" in response.data
 
 
 def test_short_billing_period_shows_error():
@@ -54,7 +90,7 @@ def test_nav_links_both_pages():
 
 
 def test_valid_submit_shows_location():
-    response = app.test_client().post("/", data=VALID_FORM)
+    response = app.test_client().post("/", data=VALID_FORM, follow_redirects=True)
     assert "📍 10115 Berlin, Berlin" in response.get_data(as_text=True)
     assert b"52.532, 13.3922" in response.data
 
@@ -73,7 +109,7 @@ def test_lookup_unavailable_saves_with_backup_note(monkeypatch):
     import app as app_module
 
     monkeypatch.setattr(app_module, "lookup_postal_code", lambda postal_code: {"status": "unavailable"})
-    response = app.test_client().post("/", data=VALID_FORM)
+    response = app.test_client().post("/", data=VALID_FORM, follow_redirects=True)
     assert b"Building characteristics saved." in response.data
     assert "couldn't verify this postal code right now" in response.get_data(as_text=True)
 
