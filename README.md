@@ -1,26 +1,35 @@
 # Energy Audit Platform
 
-_For the Coding with AI course_
+A web app for people in Germany that collects their building's details and their energy bill, as
+the first step towards showing which improvement would lower that bill most.
 
 **Try it online, no installation needed:** https://potential-octo-carnival.onrender.com/
 
-Open the link in your browser and fill in the forms. To run it on your own computer instead, see
-[How to run it](#how-to-run-it).
+Open the link in your browser and fill in the forms. It runs on Render's free plan, so the first
+visit after a quiet period can take up to a minute to load. To run it on your own computer instead,
+see [How to run it](#how-to-run-it).
+
+![The building form after saving postal code 81673: the app shows München, Bayern and its coordinates](docs/Screenshot.png)
+
+_For the Coding with AI course_
 
 ## What this is
 
 "My bill is expensive and the options are too complex to compare."
 
 This is a web app for people in Germany who want to lower their energy bill but don't know which
-improvement would help most. It asks for two things:
+improvement would help most. It asks for two things and then shows a benchmark:
 
 - **The building** (`/`): postal code, living area in m², building age, heating type and windows
   type. The postal code is checked with [Zippopotam.us](https://docs.zippopotam.us/docs/v1/), and
   the page shows the town, state and coordinates.
 - **The utility bill** (`/bill`): energy carrier, billing period, consumption in kWh and total cost.
+- **The results** (`/results`): the building's GEG energy class (A+ to H), a comparison with the
+  German average for its heating type (co2online Heizspiegel 2026), and the yearly and monthly
+  cost and the price per kWh.
 
-Both forms remember what you saved, so the next step can use them together. That next step,
-suggesting improvements, is not built yet (see [What it does not do yet](#what-it-does-not-do-yet)).
+Suggesting specific improvements is not built yet (see
+[What it does not do yet](#what-it-does-not-do-yet)).
 
 ## Before you start
 
@@ -61,7 +70,7 @@ Stop the app with `Ctrl+C`.
 **The tests:** `python -m pytest` ends with this line (the time will differ):
 
 ```
-============================= 159 passed in 0.78s =============================
+============================= 236 passed in 0.56s =============================
 ```
 
 **The app:** `python app.py` prints:
@@ -86,25 +95,56 @@ Then open http://127.0.0.1:5000 in your browser:
 3. Click **Utility bill** in the menu at the top. Enter `Gas`, from `2025-01-01` to `2025-12-31`,
    `15000` kWh, cost `1800,00`, and press Save. You see **"Utility bill saved."**
 4. Click **Building** in the menu. The form is still filled in with the values you saved in step 1.
+5. Click **Results** in the menu. You see **104 kWh per m² per year** and **class D** highlighted
+   on the A+ to H scale, **4 % above the average** for gas heating (120 kWh), and a cost of
+   **150.00 €** per month at **12.0 ct** per kWh.
 
 ## What it does not do yet
 
-- **No suggestions.** There's no results page, no energy-use calculation and no improvement
-  suggestions yet. That's the main point of the MVP, and it's the next piece of work.
-- **The heating types aren't matched to suggestions yet.** The list (Gas, Oil, District heating,
-  Heat pump, Electric, Wood/pellets, Other) was chosen before the suggestion logic exists, so it
-  may change.
+- **No improvement suggestions.** The results page shows the energy class and how the home
+  compares with the average, but not which renovation would help. ADR 0002 explains why a
+  heat-loss model was dropped for v1.
+- **The results are an orientation only,** not an official *Energieausweis*: there's no climate
+  correction, and the consumption reflects how people live as well as the building.
+- **Postal code, building age and windows type aren't used in the results yet.** They're saved for
+  a planned climate correction and retrofit guidance.
 - **Data only lives in your browser.** The saved values are kept in a session cookie, not in a
   database. They're gone when you close the browser, clear cookies or switch device.
 - **Germany only.** Postal codes and the Zippopotam lookup are for Germany.
+- **Some number formats are handled wrongly.** The cost field accepts `1e3` and `1_000` as
+  1000 €, and rejects the German format `1.234,56`.
+- **A bill that ends today can be rejected late at night.** The live server uses UTC time, so
+  between midnight and 1–2 a.m. German time, "today" is still yesterday there.
 - **Errors only appear after you press Save.** The forms are checked on the server, not while you
   type (see the ADR below for why).
 - **The town and coordinates aren't saved.** They're only shown after saving the building form.
+
+## How I used AI
+
+I'm not a programmer; my background is energy. Most of the code in this project was written by an
+AI coding assistant (Claude Code), not by me. My part was the problem, the decisions and the
+specs, and checking and approving every change before it was kept.
+
+- **Planning.** It turned my idea into small tickets and suggested fields and rules. I chose the
+  final ones myself, for example building age instead of year built, and server-rendered forms
+  instead of live JavaScript checks (see ADR 0001).
+- **Code and tests.** It wrote the Flask code and the tests from my specs. Before approving a
+  change, I ran the tests and tried the form in the browser.
+- **Where I overrode it.** For the postal code bug, I removed the assistant's debugging work and
+  did the steps myself with the course worksheet, then kept the fix and its regression test.
+- **Where it didn't help.** It gave building-physics numbers (heat-loss values, energy class
+  limits) without sources. None of them are in the app. I asked Gemini to check them against
+  official sources.
+- **Code review.** An AI review listed 17 possible issues. I chose to fix one (one name for the
+  postal code; the same 159 tests passed before and after) and kept the rest as open work.
+- **This README.** I wrote it together with the assistant, and I ran every setup command myself
+  from a fresh clone to check that it works.
 
 ## Where the decisions live
 
 - **Architecture decisions (ADRs):**
   - [ADR 0001 — Server-rendered Flask forms, validated on the server](docs/adr/0001-server-rendered-flask-forms.md)
+  - [ADR 0002 — Static GEG and Heizspiegel reference tables instead of a heat-loss model](docs/adr/0002-static-reference-tables-instead-of-physics-model.md)
 - **Tickets and specs** (what each step had to do, and its exact rules):
   - 001 — Building characteristics form: [ticket](docs/tickets/001-building-characteristics-form/ticket.md) · [spec](docs/tickets/001-building-characteristics-form/spec.md)
   - 002 — Utility bill entry form: [ticket](docs/tickets/002-utility-bill-entry/ticket.md) · [spec](docs/tickets/002-utility-bill-entry/spec.md)

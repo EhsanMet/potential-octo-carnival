@@ -1,7 +1,8 @@
 import os
 
-from flask import Flask, render_template, request, session
+from flask import Flask, redirect, render_template, request, session, url_for
 
+from services.benchmark import AN_FACTOR, GEG_CLASSES, compute_benchmark
 from services.postal_lookup import lookup_postal_code
 from validators.bill import ENERGY_CARRIERS, parse_cost, parse_date, validate_utility_bill
 from validators.building import (
@@ -91,6 +92,67 @@ def bill_form():
         values=values,
         result=result,
         energy_carriers=ENERGY_CARRIERS,
+    )
+
+
+def _saved_building():
+    # The session holds the raw form text (ticket 004), so parse and validate it again instead of
+    # trusting it. Returns None if it's missing or no longer valid (e.g. saved by an older version).
+    values = session.get("building")
+    if not values:
+        return None
+    building = {
+        "postal_code": parse_postal_code(values.get("postal_code", "")),
+        "area": _to_int(values.get("area", "")),
+        "building_age": _to_int(values.get("building_age", "")),
+        "heating_type": values.get("heating_type", ""),
+        "windows_type": values.get("windows_type", ""),
+    }
+    if validate_building_characteristics(**building)["status"] != "confirmed":
+        return None
+    return building
+
+
+def _saved_bill():
+    values = session.get("bill")
+    if not values:
+        return None
+    bill = {
+        "energy_carrier": values.get("energy_carrier", ""),
+        "start_date": parse_date(values.get("start_date", "")),
+        "end_date": parse_date(values.get("end_date", "")),
+        "consumption_kwh": _to_int(values.get("consumption_kwh", "")),
+        "total_cost": parse_cost(values.get("total_cost", "")),
+    }
+    if validate_utility_bill(**bill)["status"] != "confirmed":
+        return None
+    return bill
+
+
+@app.route("/results")
+def results():
+    building = _saved_building()
+    if building is None:
+        return redirect(url_for("building_form"))
+    bill = _saved_bill()
+    if bill is None:
+        return redirect(url_for("bill_form"))
+    benchmark = compute_benchmark(
+        living_area=building["area"],
+        heating_type=building["heating_type"],
+        energy_carrier=bill["energy_carrier"],
+        start_date=bill["start_date"],
+        end_date=bill["end_date"],
+        consumption_kwh=bill["consumption_kwh"],
+        total_cost_eur=float(bill["total_cost"]),
+    )
+    return render_template(
+        "result.html",
+        building=building,
+        bill=bill,
+        benchmark=benchmark,
+        geg_classes=GEG_CLASSES,
+        an_area=building["area"] * AN_FACTOR,
     )
 
 
