@@ -70,7 +70,7 @@ Stop the app with `Ctrl+C`.
 **The tests:** `python -m pytest` ends with this line (the time will differ):
 
 ```
-============================= 236 passed in 0.56s =============================
+============================= 241 passed in 1.14s =============================
 ```
 
 **The app:** `python app.py` prints:
@@ -86,18 +86,18 @@ Press CTRL+C to quit
 Then open http://127.0.0.1:5000 in your browser:
 
 1. You see the **Building characteristics** form. Enter postal code `10115`, area `120`, age
-   `40`, heating `Gas`, windows `2 layers` and press Save. A green box says **"Building
-   characteristics saved."** Below it you see **📍 10115 Berlin, Berlin** and the coordinates
-   **52.532, 13.3922**.
-2. Try postal code `12000`. It has the right format but doesn't exist, so you get **"This postal
-   code doesn't exist. Please check it."** and nothing is saved. A code outside the German range,
-   like `99999`, gives **"Postal code must be a valid German postal code."** instead.
-3. Click **Utility bill** in the menu at the top. Enter `Gas`, from `2025-01-01` to `2025-12-31`,
-   `15000` kWh, cost `1800,00`, and press Save. You see **"Utility bill saved."**
-4. Click **Building** in the menu. The form is still filled in with the values you saved in step 1.
-5. Click **Results** in the menu. You see **104 kWh per m² per year** and **class D** highlighted
-   on the A+ to H scale, **4 % above the average** for gas heating (120 kWh), and a cost of
-   **150.00 €** per month at **12.0 ct** per kWh.
+   `40`, heating `Gas`, windows `2 layers` and press **Next**. The **Utility bill** page opens.
+   At the top, a green box says **"Building characteristics saved."** and below it you see
+   **📍 10115 Berlin, Berlin** and the coordinates **52.532, 13.3922**.
+2. Enter `Gas`, from `2025-01-01` to `2025-12-31`, `15000` kWh, cost `1800,00`, and press
+   **Next**. The **Results** page opens with **"Utility bill saved."** at the top. You see
+   **104 kWh per m² per year** and **class D** highlighted on the A+ to H scale, **4 % above the
+   average** for gas heating (120 kWh), and a cost of **150.00 €** per month at **12.0 ct** per kWh.
+3. Click **Building** in the menu. The form is still filled in with the values you saved in step 1.
+4. Change the postal code to `12000` and press **Next**. It has the right format but doesn't
+   exist, so you stay on the page with **"This postal code doesn't exist. Please check it."** and
+   nothing is saved. A code outside the German range, like `99999`, gives **"Postal code must be a
+   valid German postal code."** instead.
 
 ## What it does not do yet
 
@@ -115,9 +115,10 @@ Then open http://127.0.0.1:5000 in your browser:
   1000 €, and rejects the German format `1.234,56`.
 - **A bill that ends today can be rejected late at night.** The live server uses UTC time, so
   between midnight and 1–2 a.m. German time, "today" is still yesterday there.
-- **Errors only appear after you press Save.** The forms are checked on the server, not while you
+- **Errors only appear after you press Next.** The forms are checked on the server, not while you
   type (see the ADR below for why).
-- **The town and coordinates aren't saved.** They're only shown after saving the building form.
+- **The town and coordinates aren't saved.** They're only shown once, at the top of the bill page,
+  after the building form is saved.
 
 ## How I used AI
 
