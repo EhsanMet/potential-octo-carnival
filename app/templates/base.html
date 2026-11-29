@@ -58,11 +58,13 @@
     button:hover { background: var(--accent-dark); }
     button:focus-visible { outline: 3px solid var(--accent-dark); outline-offset: 3px; }
   </style>
+  {% block head %}{% endblock %}
 </head>
 <body>
   <nav>
     <a href="{{ url_for('building_form') }}" {% if request.endpoint == 'building_form' %}aria-current="page"{% endif %}>Building</a>
     <a href="{{ url_for('bill_form') }}" {% if request.endpoint == 'bill_form' %}aria-current="page"{% endif %}>Utility bill</a>
+    <a href="{{ url_for('results') }}" {% if request.endpoint == 'results' %}aria-current="page"{% endif %}>Results</a>
   </nav>
 {% block content %}{% endblock %}
 </body>

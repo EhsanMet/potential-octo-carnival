@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Results{% endblock %}
+
+{% block head %}
+  <style>
+    h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
+    .notice {
+      margin: 1rem 0 0; padding: .75rem .9rem;
+      background: #fff4e5; border: 1px solid #f0c36d; border-radius: .6rem;
+    }
+    .muted { color: var(--label); }
+    .caption { color: var(--label); font-size: .85rem; margin: .4rem 0 0; }
+
+    .summary { display: grid; grid-template-columns: auto 1fr; gap: .3rem 1rem; margin: 0; }
+    .summary dt { color: var(--label); }
+    .summary dd { margin: 0; }
+
+    /* GEG scale: one cell per class, green (A+) to red (H); the user's class stands out. */
+    .scale { display: flex; gap: 2px; list-style: none; margin: .75rem 0 0; padding: 0; }
+    .scale li {
+      flex: 1; padding: .45rem 0; text-align: center; font-weight: bold; font-size: .85rem;
+      color: #1f2328; opacity: .35;
+    }
+    .scale li.current { opacity: 1; transform: scaleY(1.25); outline: 2px solid #1f2328; }
+    .scale .c-1 { background: #1a9641; }
+    .scale .c-2 { background: #52b151; }
+    .scale .c-3 { background: #8acc62; }
+    .scale .c-4 { background: #c4e687; }
+    .scale .c-5 { background: #fee08b; }
+    .scale .c-6 { background: #fdae61; }
+    .scale .c-7 { background: #f46d43; }
+    .scale .c-8 { background: #d73027; color: #fff; }
+    .scale .c-9 { background: #a50026; color: #fff; }
+
+    /* Two bars: this home vs the Heizspiegel average, scaled to the larger of the two. */
+    .bars { margin: .75rem 0 0; }
+    .bar-label { display: flex; justify-content: space-between; font-size: .9rem; }
+    .bar { height: .8rem; margin: .2rem 0 .6rem; border-radius: .4rem; background: var(--border); }
+    .bar.you { background: var(--accent); }
+  </style>
+{% endblock %}
+
+{% block content %}
+  {% set a = benchmark.annualized %}
+  <h1>Your energy benchmark</h1>
+
+  {% if not benchmark.is_comparable %}
+    <p class="notice"><strong>Not comparable.</strong> Your bill is for {{ bill.energy_carrier }}, but the
+      building's heating type is “{{ building.heating_type }}”. The bill doesn't describe the heating, so no
+      energy class or comparison is shown. The yearly cost and consumption below still come from the bill.</p>
+  {% endif %}
+  {% if a.is_short_period %}
+    <p class="notice"><strong>Short billing period.</strong> This bill covers {{ a.days }} days. Bills under
+      about 11 months are distorted by seasonal heating demand, so the yearly figures may be too high or too
+      low.</p>
+  {% endif %}
+  {% if benchmark.is_electric_heating %}
+    <p class="notice"><strong>Electricity bill.</strong> Unless it comes from a separate heating meter
+      (<em>Heizstromzähler</em>), the bill also includes your household appliances, which makes the heating
+      look worse than it is.</p>
+  {% endif %}
+
+  <h2>Energy class (GEG)</h2>
+  {% if benchmark.geg_class %}
+    <p>Your building uses <strong>{{ "%.0f"|format(benchmark.geg_kwh_per_m2) }} kWh per m² per year</strong>
+      of floor area ({{ "%.0f"|format(an_area) }} m², which is 1.2 × the living area, as GEG § 82 allows).
+      That's <strong>class {{ benchmark.geg_class }}</strong>.</p>
+    <ol class="scale" aria-hidden="true">
+      {% for label in geg_classes %}
+        <li class="c-{{ loop.index }}{% if label == benchmark.geg_class %} current{% endif %}">{{ label }}</li>
+      {% endfor %}
+    </ol>
+    <p class="caption">A+ (up to 30 kWh/m²) is the most efficient, H (over 250 kWh/m²) the least (GEG § 86, Anlage 10).</p>
+  {% else %}
+    <p class="muted">Not shown, because the bill doesn't match the heating type.</p>
+  {% endif %}
+
+  <h2>Compared with the German average</h2>
+  {% if benchmark.peer_avg_kwh_per_m2 is not none %}
+    {% set you = benchmark.living_area_kwh_per_m2 %}
+    {% set avg = benchmark.peer_avg_kwh_per_m2 %}
+    {% set top = [you, avg]|max %}
+    {% set diff = benchmark.diff_percent %}
+    <p>Per m² of living area, your home uses <strong>{{ "%.0f"|format(you) }} kWh</strong> a year. The
+      average for {{ building.heating_type|lower }} heating is {{ "%.0f"|format(avg) }} kWh
+      (co2online Heizspiegel 2026).
+      {% if diff|abs < 0.5 %}
+        That's <strong>about the same as the average</strong>.
+      {% elif diff > 0 %}
+        That's <strong>{{ "%.0f"|format(diff) }} % above the average</strong>.
+      {% else %}
+        That's <strong>{{ "%.0f"|format(-diff) }} % below the average</strong>.
+      {% endif %}
+    </p>
+    <div class="bars" aria-hidden="true">
+      <div class="bar-label"><span>Your home</span><span>{{ "%.0f"|format(you) }} kWh/m²</span></div>
+      <div class="bar you" style="width: {{ "%.1f"|format(you / top * 100) }}%"></div>
+      <div class="bar-label"><span>Average</span><span>{{ "%.0f"|format(avg) }} kWh/m²</span></div>
+      <div class="bar" style="width: {{ "%.1f"|format(avg / top * 100) }}%"></div>
+    </div>
+  {% elif benchmark.is_comparable %}
+    <p class="muted">The Heizspiegel has no average for “{{ building.heating_type }}” heating, so there's
+      nothing to compare with.</p>
+  {% else %}
+    <p class="muted">Not shown, because the bill doesn't match the heating type.</p>
+  {% endif %}
+
+  <h2>Cost and consumption</h2>
+  <dl class="summary">
+    <dt>Energy per year</dt><dd>{{ "{:,.0f}".format(a.annual_kwh) }} kWh</dd>
+    <dt>Cost per year</dt><dd>{{ "{:,.2f}".format(a.annual_cost_eur) }} €</dd>
+    <dt>Cost per month</dt><dd>{{ "{:,.2f}".format(a.monthly_cost_eur) }} €</dd>
+    <dt>Price per kWh</dt>
+    <dd>{% if a.price_ct_per_kwh is not none %}{{ "%.1f"|format(a.price_ct_per_kwh) }} ct{% else %}not available{% endif %}</dd>
+  </dl>
+  <p class="caption">Scaled from the bill's {{ a.days }} days to a full year.</p>
+
+  <h2>Your inputs</h2>
+  <dl class="summary">
+    <dt>Postal code</dt><dd>{{ "%05d"|format(building.postal_code) }}</dd>
+    <dt>Living area</dt><dd>{{ building.area }} m²</dd>
+    <dt>Building age</dt><dd>{{ building.building_age }} years</dd>
+    <dt>Heating</dt><dd>{{ building.heating_type }}</dd>
+    <dt>Windows</dt><dd>{{ building.windows_type }}</dd>
+    <dt>Energy carrier</dt><dd>{{ bill.energy_carrier }}</dd>
+    <dt>Billing period</dt><dd>{{ bill.start_date.strftime("%d %b %Y") }} – {{ bill.end_date.strftime("%d %b %Y") }}</dd>
+    <dt>Consumption</dt><dd>{{ "{:,}".format(bill.consumption_kwh) }} kWh</dd>
+    <dt>Total cost</dt><dd>{{ "{:,.2f}".format(bill.total_cost) }} €</dd>
+  </dl>
+
+  <h2>Good to know</h2>
+  <ul>
+    <li>This is for orientation only. It is not an official energy certificate (<em>Energieausweis</em>).</li>
+    <li>There's no weather or climate adjustment, so a mild or a cold year changes the result.</li>
+    <li>It assumes the bill covers both heating and hot water.</li>
+    <li>The result reflects how you live as well as the building, for example how many people live there
+      and how warm the rooms are kept.</li>
+    <li>The Heizspiegel average is for multi-family buildings of 250–500 m², so a single flat or house can
+      differ from it.</li>
+  </ul>
+  <p>For advice on your home:</p>
+  <ul>
+    <li><a href="https://www.verbraucherzentrale.de/wissen/energie/energetische-sanierung">Verbraucherzentrale Energieberatung</a></li>
+    <li><a href="https://www.energie-effizienz-experten.de/">dena Energieeffizienz-Expertenliste</a> (certified energy advisers)</li>
+  </ul>
+{% endblock %}
