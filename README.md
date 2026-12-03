@@ -87,8 +87,8 @@ Then open http://127.0.0.1:5000 in your browser:
 
 1. You see the **Building characteristics** form. Enter postal code `10115`, area `120`, age
    `40`, heating `Gas`, windows `2 layers` and press **Next**. The **Utility bill** page opens.
-   At the top, a green box says **"Building characteristics saved."** and below it you see
-   **📍 10115 Berlin, Berlin** and the coordinates **52.532, 13.3922**.
+   At the top, a green box says **"Building characteristics saved."** and below it, next to a map pin, you see
+   **10115 Berlin, Berlin** and the coordinates **52.532, 13.3922**.
 2. Enter `Gas`, from `2025-01-01` to `2025-12-31`, `15000` kWh, cost `1800,00`, and press
    **Next**. The **Results** page opens with **"Utility bill saved."** at the top. You see
    **104 kWh per m² per year** and **class D** highlighted on the A+ to H scale, **4 % above the

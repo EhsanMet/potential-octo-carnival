@@ -91,8 +91,18 @@ def test_nav_links_both_pages():
 
 def test_valid_submit_shows_location():
     response = app.test_client().post("/", data=VALID_FORM, follow_redirects=True)
-    assert "📍 10115 Berlin, Berlin" in response.get_data(as_text=True)
+    page = response.get_data(as_text=True)
+    assert "10115 Berlin, Berlin" in page
+    assert '<svg class="icon"' in page  # a drawn map-pin icon, not an emoji
     assert b"52.532, 13.3922" in response.data
+
+
+def test_field_errors_are_linked_for_screen_readers():
+    response = app.test_client().post("/", data={**VALID_FORM, "area": "abc"})
+    page = response.get_data(as_text=True)
+    assert 'id="area" name="area" aria-invalid="true" aria-describedby="area-error"' in page
+    assert '<p class="error" id="area-error">' in page
+    assert 'aria-describedby="postal_code-error"' not in page
 
 
 def test_unknown_postal_code_shows_error_and_does_not_save(monkeypatch):

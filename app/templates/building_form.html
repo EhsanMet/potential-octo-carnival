@@ -9,25 +9,25 @@
 
   <form method="post" novalidate>
     <div class="field">
-      <input id="postal_code" name="postal_code" inputmode="numeric" placeholder=" " value="{{ values.postal_code }}">
+      <input id="postal_code" name="postal_code" {% if errors.postal_code %}aria-invalid="true" aria-describedby="postal_code-error"{% endif %} inputmode="numeric" placeholder=" " value="{{ values.postal_code }}">
       <label for="postal_code">Postal code</label>
     </div>
-    {% if errors.postal_code %}<p class="error">{{ errors.postal_code }}</p>{% endif %}
+    {% if errors.postal_code %}<p class="error" id="postal_code-error">{{ errors.postal_code }}</p>{% endif %}
 
     <div class="field">
-      <input id="area" name="area" type="number" placeholder=" " value="{{ values.area }}">
+      <input id="area" name="area" {% if errors.area %}aria-invalid="true" aria-describedby="area-error"{% endif %} type="number" placeholder=" " value="{{ values.area }}">
       <label for="area">Area (m²)</label>
     </div>
-    {% if errors.area %}<p class="error">{{ errors.area }}</p>{% endif %}
+    {% if errors.area %}<p class="error" id="area-error">{{ errors.area }}</p>{% endif %}
 
     <div class="field">
-      <input id="building_age" name="building_age" type="number" placeholder=" " value="{{ values.building_age }}">
+      <input id="building_age" name="building_age" {% if errors.building_age %}aria-invalid="true" aria-describedby="building_age-error"{% endif %} type="number" placeholder=" " value="{{ values.building_age }}">
       <label for="building_age">Building age (years)</label>
     </div>
-    {% if errors.building_age %}<p class="error">{{ errors.building_age }}</p>{% endif %}
+    {% if errors.building_age %}<p class="error" id="building_age-error">{{ errors.building_age }}</p>{% endif %}
 
     <div class="field select-field">
-      <select id="heating_type" name="heating_type">
+      <select id="heating_type" name="heating_type" {% if errors.heating_type %}aria-invalid="true" aria-describedby="heating_type-error"{% endif %}>
         <option value="">Choose…</option>
         {% for option in heating_types %}
           <option {% if values.heating_type == option %}selected{% endif %}>{{ option }}</option>
@@ -35,10 +35,10 @@
       </select>
       <label for="heating_type">Heating type</label>
     </div>
-    {% if errors.heating_type %}<p class="error">{{ errors.heating_type }}</p>{% endif %}
+    {% if errors.heating_type %}<p class="error" id="heating_type-error">{{ errors.heating_type }}</p>{% endif %}
 
     <div class="field select-field">
-      <select id="windows_type" name="windows_type">
+      <select id="windows_type" name="windows_type" {% if errors.windows_type %}aria-invalid="true" aria-describedby="windows_type-error"{% endif %}>
         <option value="">Choose…</option>
         {% for option in window_types %}
           <option {% if values.windows_type == option %}selected{% endif %}>{{ option }}</option>
@@ -46,7 +46,7 @@
       </select>
       <label for="windows_type">Windows type</label>
     </div>
-    {% if errors.windows_type %}<p class="error">{{ errors.windows_type }}</p>{% endif %}
+    {% if errors.windows_type %}<p class="error" id="windows_type-error">{{ errors.windows_type }}</p>{% endif %}
 
     <button type="submit">Next</button>
   </form>

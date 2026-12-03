@@ -9,7 +9,7 @@
 
   <form method="post" novalidate>
     <div class="field select-field">
-      <select id="energy_carrier" name="energy_carrier">
+      <select id="energy_carrier" name="energy_carrier" {% if errors.energy_carrier %}aria-invalid="true" aria-describedby="energy_carrier-error"{% endif %}>
         <option value="">Choose…</option>
         {% for option in energy_carriers %}
           <option {% if values.energy_carrier == option %}selected{% endif %}>{{ option }}</option>
@@ -17,30 +17,30 @@
       </select>
       <label for="energy_carrier">Energy carrier</label>
     </div>
-    {% if errors.energy_carrier %}<p class="error">{{ errors.energy_carrier }}</p>{% endif %}
+    {% if errors.energy_carrier %}<p class="error" id="energy_carrier-error">{{ errors.energy_carrier }}</p>{% endif %}
 
     <div class="field">
-      <input id="start_date" name="start_date" type="date" placeholder=" " value="{{ values.start_date }}">
+      <input id="start_date" name="start_date" {% if errors.billing_period %}aria-invalid="true" aria-describedby="billing_period-error"{% endif %} type="date" placeholder=" " value="{{ values.start_date }}">
       <label for="start_date">Billing period start</label>
     </div>
 
     <div class="field">
-      <input id="end_date" name="end_date" type="date" placeholder=" " value="{{ values.end_date }}">
+      <input id="end_date" name="end_date" {% if errors.billing_period %}aria-invalid="true" aria-describedby="billing_period-error"{% endif %} type="date" placeholder=" " value="{{ values.end_date }}">
       <label for="end_date">Billing period end</label>
     </div>
-    {% if errors.billing_period %}<p class="error">{{ errors.billing_period }}</p>{% endif %}
+    {% if errors.billing_period %}<p class="error" id="billing_period-error">{{ errors.billing_period }}</p>{% endif %}
 
     <div class="field">
-      <input id="consumption_kwh" name="consumption_kwh" type="number" placeholder=" " value="{{ values.consumption_kwh }}">
+      <input id="consumption_kwh" name="consumption_kwh" {% if errors.consumption_kwh %}aria-invalid="true" aria-describedby="consumption_kwh-error"{% endif %} type="number" placeholder=" " value="{{ values.consumption_kwh }}">
       <label for="consumption_kwh">Consumption (kWh)</label>
     </div>
-    {% if errors.consumption_kwh %}<p class="error">{{ errors.consumption_kwh }}</p>{% endif %}
+    {% if errors.consumption_kwh %}<p class="error" id="consumption_kwh-error">{{ errors.consumption_kwh }}</p>{% endif %}
 
     <div class="field">
-      <input id="total_cost" name="total_cost" inputmode="decimal" placeholder=" " value="{{ values.total_cost }}">
+      <input id="total_cost" name="total_cost" {% if errors.total_cost %}aria-invalid="true" aria-describedby="total_cost-error"{% endif %} inputmode="decimal" placeholder=" " value="{{ values.total_cost }}">
       <label for="total_cost">Total cost (€)</label>
     </div>
-    {% if errors.total_cost %}<p class="error">{{ errors.total_cost }}</p>{% endif %}
+    {% if errors.total_cost %}<p class="error" id="total_cost-error">{{ errors.total_cost }}</p>{% endif %}
 
     <button type="submit">Next</button>
   </form>

@@ -11,12 +11,23 @@
       --border: #c4c9d0;
       --label: #5f6670;
       --error: #b00020;
+      --ink: #1f2328;
+      --radius: .6rem;
     }
-    body { font-family: sans-serif; max-width: 28rem; margin: 2rem auto; padding: 0 1rem; color: #1f2328; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.45; max-width: 28rem; margin: 2rem auto; padding: 0 1rem; color: var(--ink);
+    }
+    ::selection { background: rgba(26, 127, 90, .22); }
+    a { color: var(--accent-dark); text-underline-offset: .2em; }
+    a:hover { color: var(--accent); }
+    ul { padding-left: 1.25rem; }
+    li + li { margin-top: .25rem; }
 
     nav { display: flex; gap: 1.25rem; }
     nav a { color: var(--label); text-decoration: none; }
     nav a:hover { color: var(--accent); }
+    nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
     nav a[aria-current="page"] { color: var(--accent); font-weight: bold; }
 
     .field { position: relative; margin-top: 1.25rem; }
@@ -24,13 +35,17 @@
       width: 100%; box-sizing: border-box;
       padding: 1.45rem .9rem .5rem;
       font-size: 1rem; font-family: inherit;
-      border: 1px solid var(--border); border-radius: .6rem; background: #fff;
+      border: 1px solid var(--border); border-radius: var(--radius); background: #fff;
+      color: var(--ink); caret-color: var(--accent);
       transition: border-color .15s, box-shadow .15s;
     }
     .field input:focus, .field select:focus {
       outline: none; border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(26, 127, 90, .2);
     }
+    /* A field with an error keeps the error colour, also while focused. */
+    .field [aria-invalid="true"] { border-color: var(--error); }
+    .field [aria-invalid="true"]:focus { border-color: var(--error); box-shadow: 0 0 0 3px rgba(176, 0, 32, .15); }
     .field label {
       position: absolute; left: .9rem; top: 50%; transform: translateY(-50%);
       color: var(--label); pointer-events: none;
@@ -45,8 +60,9 @@
     .field input:focus + label, .field select:focus + label { color: var(--accent); }
 
     .error { color: var(--error); margin: .3rem 0 0 .9rem; font-size: .9rem; }
-    .confirmed { background: #e6f4ea; padding: .75rem; }
-    .location { color: var(--label); margin: .5rem 0 0; padding: 0 .75rem; }
+    .confirmed { background: #e6f4ea; border-radius: var(--radius); padding: .75rem .9rem; margin: 1rem 0 0; }
+    .location { display: flex; gap: .45rem; color: var(--label); margin: .6rem 0 0; padding: 0 .9rem; }
+    .location .icon { flex: none; margin-top: .2rem; color: var(--accent); }
 
     button {
       display: block; width: 100%; margin-top: 2rem; padding: .9rem 1.5rem;
@@ -61,22 +77,29 @@
   {% block head %}{% endblock %}
 </head>
 <body>
-  <nav>
+  <nav aria-label="Steps">
     <a href="{{ url_for('building_form') }}" {% if request.endpoint == 'building_form' %}aria-current="page"{% endif %}>Building</a>
     <a href="{{ url_for('bill_form') }}" {% if request.endpoint == 'bill_form' %}aria-current="page"{% endif %}>Utility bill</a>
     <a href="{{ url_for('results') }}" {% if request.endpoint == 'results' %}aria-current="page"{% endif %}>Results</a>
   </nav>
+  <main>
   {# One-time messages from the previous page, e.g. "Building characteristics saved." after Next. #}
   {% for category, message in get_flashed_messages(with_categories=true) %}
     {% if category == "location" %}
       {% if message.status == "found" %}
         <p class="location">
-          📍 {{ message.postal_code }} {{ message.place }}, {{ message.state }}<br>
-          {% if message.latitude is not none and message.longitude is not none %}
-            {{ message.latitude }}, {{ message.longitude }}
-          {% else %}
-            Coordinates not available.
-          {% endif %}
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>
+          </svg>
+          <span>
+            {{ message.postal_code }} {{ message.place }}, {{ message.state }}<br>
+            {% if message.latitude is not none and message.longitude is not none %}
+              {{ message.latitude }}, {{ message.longitude }}
+            {% else %}
+              Coordinates not available.
+            {% endif %}
+          </span>
         </p>
       {% else %}
         <p class="location">We couldn't verify this postal code right now, so it was accepted based on its format.</p>
@@ -86,5 +109,6 @@
     {% endif %}
   {% endfor %}
 {% block content %}{% endblock %}
+  </main>
 </body>
 </html>

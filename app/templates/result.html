@@ -14,30 +14,34 @@
 
     .summary { display: grid; grid-template-columns: auto 1fr; gap: .3rem 1rem; margin: 0; }
     .summary dt { color: var(--label); }
-    .summary dd { margin: 0; }
+    .summary dd { margin: 0; font-variant-numeric: tabular-nums; }
 
-    /* GEG scale: one cell per class, green (A+) to red (H); the user's class stands out. */
+    /* GEG scale: one cell per class, green (A+) to red (H). Other classes show a light tint of
+       their colour with full-contrast letters; the user's class gets the full colour and a frame. */
     .scale { display: flex; gap: 2px; list-style: none; margin: .75rem 0 0; padding: 0; }
     .scale li {
       flex: 1; padding: .45rem 0; text-align: center; font-weight: bold; font-size: .85rem;
-      color: #1f2328; opacity: .35;
+      color: var(--ink); background: color-mix(in srgb, var(--c) 30%, #fff);
     }
-    .scale li.current { opacity: 1; transform: scaleY(1.25); outline: 2px solid #1f2328; }
-    .scale .c-1 { background: #1a9641; }
-    .scale .c-2 { background: #52b151; }
-    .scale .c-3 { background: #8acc62; }
-    .scale .c-4 { background: #c4e687; }
-    .scale .c-5 { background: #fee08b; }
-    .scale .c-6 { background: #fdae61; }
-    .scale .c-7 { background: #f46d43; }
-    .scale .c-8 { background: #d73027; color: #fff; }
-    .scale .c-9 { background: #a50026; color: #fff; }
+    .scale li + li { margin-top: 0; }
+    .scale li.current { background: var(--c); transform: scaleY(1.25); outline: 2px solid var(--ink); }
+    .scale .c-1 { --c: #1a9641; }
+    .scale .c-2 { --c: #52b151; }
+    .scale .c-3 { --c: #8acc62; }
+    .scale .c-4 { --c: #c4e687; }
+    .scale .c-5 { --c: #fee08b; }
+    .scale .c-6 { --c: #fdae61; }
+    .scale .c-7 { --c: #f46d43; }
+    .scale .c-8 { --c: #d73027; }
+    .scale .c-9 { --c: #a50026; }
+    .scale .c-8.current, .scale .c-9.current { color: #fff; }
 
-    /* Two bars: this home vs the Heizspiegel average, scaled to the larger of the two. */
+    /* Two bars: this home vs the Heizspiegel average, scaled to the larger of the two. The home's
+       bar is neutral ink, not the brand green, which on this page would read as "efficient". */
     .bars { margin: .75rem 0 0; }
-    .bar-label { display: flex; justify-content: space-between; font-size: .9rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: .9rem; font-variant-numeric: tabular-nums; }
     .bar { height: .8rem; margin: .2rem 0 .6rem; border-radius: .4rem; background: var(--border); }
-    .bar.you { background: var(--accent); }
+    .bar.you { background: var(--ink); }
   </style>
 {% endblock %}
 
