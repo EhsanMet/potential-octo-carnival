@@ -70,7 +70,7 @@ def validate_cost(total_cost):
 def validate_utility_bill(energy_carrier, start_date, end_date, consumption_kwh, total_cost, today=None):
     errors = {}
     if not validate_energy_carrier(energy_carrier):
-        errors["energy_carrier"] = "Please choose an energy carrier."
+        errors["energy_carrier"] = "Please choose an energy source."
     if not validate_billing_period(start_date, end_date, today):
         errors["billing_period"] = (
             "Billing period must be 6 months to 3 years, end after it starts and not in the future."

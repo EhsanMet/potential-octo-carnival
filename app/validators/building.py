@@ -10,6 +10,8 @@ BUILDING_AGE_MAX = 300
 
 HEATING_TYPES = ["Gas", "Oil", "District heating", "Heat pump", "Electric", "Wood/pellets", "Other"]
 WINDOW_TYPES = ["1 layer", "2 layers", "3 layers"]
+# What the form and results show for each stored value.
+WINDOW_LABELS = {"1 layer": "Single glazing", "2 layers": "Double glazing", "3 layers": "Triple glazing"}
 
 
 def parse_postal_code(text):
@@ -41,9 +43,9 @@ def validate_windows_type(windows_type):
 def validate_building_characteristics(postal_code, area, building_age, heating_type, windows_type):
     errors = {}
     if not validate_postal_code(postal_code):
-        errors["postal_code"] = "Postal code must be a valid German postal code."
+        errors["postal_code"] = "Enter a German postal code with 5 digits, e.g. 10115."
     if not validate_area(area):
-        errors["area"] = "Area must be a whole number from 1 to 499 m²."
+        errors["area"] = "Living area must be a whole number from 1 to 499 m²."
     if not validate_building_age(building_age):
         errors["building_age"] = "Building age must be a whole number from 0 to 299."
     if not validate_heating_type(heating_type):

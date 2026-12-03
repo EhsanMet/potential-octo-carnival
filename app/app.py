@@ -7,6 +7,7 @@ from services.postal_lookup import lookup_postal_code
 from validators.bill import ENERGY_CARRIERS, parse_cost, parse_date, validate_utility_bill
 from validators.building import (
     HEATING_TYPES,
+    WINDOW_LABELS,
     WINDOW_TYPES,
     parse_postal_code,
     validate_building_characteristics,
@@ -15,6 +16,26 @@ from validators.building import (
 app = Flask(__name__)
 # The session cookie is signed with this key. Set SECRET_KEY on Render; the fallback is for local use only.
 app.secret_key = os.environ.get("SECRET_KEY", "dev-only-not-secret")
+
+
+
+# Numbers and dates on the pages use the German format (1.450,50 €, 31.12.2025), like the bill.
+@app.template_filter("de_number")
+def de_number(value, decimals=0):
+    text = f"{value:,.{decimals}f}"
+    return text.replace(",", " ").replace(".", ",").replace(" ", ".")
+
+
+@app.template_filter("de_date")
+def de_date(value):
+    return value.strftime("%d.%m.%Y")
+
+
+@app.context_processor
+def window_labels():
+    # The stored values stay "1 layer" etc. (ticket 001); the pages show the usual glazing names.
+    return {"window_labels": WINDOW_LABELS}
+
 
 FIELDS = ["postal_code", "area", "building_age", "heating_type", "windows_type"]
 BILL_FIELDS = ["energy_carrier", "start_date", "end_date", "consumption_kwh", "total_cost"]
@@ -39,7 +60,7 @@ def _check_postal_code(result, postal_code):
     if "postal_code" not in result["errors"]:
         location = lookup_postal_code(postal_code)
         if location["status"] == "not_found":
-            _add_error(result, "postal_code", "This postal code doesn't exist. Please check it.")
+            _add_error(result, "postal_code", "We couldn't find this postal code. Please check the digits.")
         else:
             result["location"] = location
 
@@ -60,9 +81,8 @@ def building_form():
         _check_postal_code(result, postal_code)
         if result["status"] == "confirmed":
             session["building"] = values
-            # "Next" moves on to the bill. The confirmation and the town travel with the redirect
-            # as one-time messages, shown at the top of the next page.
-            flash(result["message"], "confirmed")
+            # "Next" moves on to the bill; landing there confirms the save. The town found for the
+            # postal code travels with the redirect as a one-time message at the top of that page.
             flash(result["location"], "location")
             return redirect(url_for("bill_form"))
     else:
@@ -90,7 +110,6 @@ def bill_form():
         )
         if result["status"] == "confirmed":
             session["bill"] = values
-            flash(result["message"], "confirmed")
             return redirect(url_for("results"))
     else:
         values = session.get("bill", values)
@@ -140,9 +159,11 @@ def _saved_bill():
 def results():
     building = _saved_building()
     if building is None:
+        flash("Fill in your building first, then your utility bill, to see your results.", "info")
         return redirect(url_for("building_form"))
     bill = _saved_bill()
     if bill is None:
+        flash("Add your utility bill to see your results.", "info")
         return redirect(url_for("bill_form"))
     benchmark = compute_benchmark(
         living_area=building["area"],

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_fields.html" as f %}
 
 {% block title %}Utility bill{% endblock %}
 
@@ -6,42 +7,30 @@
   <h1>Utility bill</h1>
 
   {% set errors = result.errors if result else {} %}
+  {% set focus = ["energy_carrier", "billing_period", "consumption_kwh", "total_cost"]|select("in", errors)|first %}
+  {% if focus == "billing_period" %}{% set focus = "start_date" %}{% endif %}
+  {% set period_hint = "As printed on the bill, 6 months to 3 years. A full year works best." %}
 
   <form method="post" novalidate>
-    <div class="field select-field">
-      <select id="energy_carrier" name="energy_carrier" {% if errors.energy_carrier %}aria-invalid="true" aria-describedby="energy_carrier-error"{% endif %}>
-        <option value="">Choose…</option>
-        {% for option in energy_carriers %}
-          <option {% if values.energy_carrier == option %}selected{% endif %}>{{ option }}</option>
-        {% endfor %}
-      </select>
-      <label for="energy_carrier">Energy carrier</label>
-    </div>
-    {% if errors.energy_carrier %}<p class="error" id="energy_carrier-error">{{ errors.energy_carrier }}</p>{% endif %}
+    {{ f.select("energy_carrier", "Energy source", energy_carriers, values.energy_carrier, errors, focus) }}
 
-    <div class="field">
-      <input id="start_date" name="start_date" {% if errors.billing_period %}aria-invalid="true" aria-describedby="billing_period-error"{% endif %} type="date" placeholder=" " value="{{ values.start_date }}">
-      <label for="start_date">Billing period start</label>
-    </div>
+    {# The two dates share one hint and one error, so they're grouped under one legend. #}
+    <fieldset class="period">
+      <legend>Billing period</legend>
+      <div class="pair">
+        {{ f.input("start_date", "From", values.start_date, errors, focus, hint=period_hint, type="date",
+                   key="billing_period", show_message=false) }}
+        {{ f.input("end_date", "To", values.end_date, errors, focus, hint=period_hint, type="date",
+                   key="billing_period", show_message=false) }}
+      </div>
+      {{ f.message("billing_period", errors, period_hint) }}
+    </fieldset>
 
-    <div class="field">
-      <input id="end_date" name="end_date" {% if errors.billing_period %}aria-invalid="true" aria-describedby="billing_period-error"{% endif %} type="date" placeholder=" " value="{{ values.end_date }}">
-      <label for="end_date">Billing period end</label>
-    </div>
-    {% if errors.billing_period %}<p class="error" id="billing_period-error">{{ errors.billing_period }}</p>{% endif %}
+    {{ f.input("consumption_kwh", "Consumption (kWh)", values.consumption_kwh, errors, focus,
+               hint="Whole number without dots, e.g. 12000", type="number") }}
+    {{ f.input("total_cost", "Total cost (€)", values.total_cost, errors, focus,
+               hint="Without thousands dots, e.g. 1450,50", inputmode="decimal") }}
 
-    <div class="field">
-      <input id="consumption_kwh" name="consumption_kwh" {% if errors.consumption_kwh %}aria-invalid="true" aria-describedby="consumption_kwh-error"{% endif %} type="number" placeholder=" " value="{{ values.consumption_kwh }}">
-      <label for="consumption_kwh">Consumption (kWh)</label>
-    </div>
-    {% if errors.consumption_kwh %}<p class="error" id="consumption_kwh-error">{{ errors.consumption_kwh }}</p>{% endif %}
-
-    <div class="field">
-      <input id="total_cost" name="total_cost" {% if errors.total_cost %}aria-invalid="true" aria-describedby="total_cost-error"{% endif %} inputmode="decimal" placeholder=" " value="{{ values.total_cost }}">
-      <label for="total_cost">Total cost (€)</label>
-    </div>
-    {% if errors.total_cost %}<p class="error" id="total_cost-error">{{ errors.total_cost }}</p>{% endif %}
-
-    <button type="submit">Next</button>
+    <button type="submit">See results</button>
   </form>
 {% endblock %}

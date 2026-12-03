@@ -1,0 +1,38 @@
+{#- Form fields with a floating label. Under each field there's either a hint (before the user types)
+    or the error (after a failed Next), never both: the error already states the rule.
+    `key` is the error key; fields that share one error (the two billing dates) pass the same key
+    and set `show_message=false`, and the caller shows the shared hint or error once.
+    `focus` is the field to focus after a failed Next: the first one with an error. -#}
+
+{% macro _aria(key, errors, hint) -%}
+  {%- if errors[key] %} aria-invalid="true" aria-describedby="{{ key }}-error"
+  {%- elif hint %} aria-describedby="{{ key }}-hint"{% endif -%}
+{%- endmacro %}
+
+{% macro message(key, errors, hint=none) -%}
+  {%- if errors[key] %}<p class="error" id="{{ key }}-error">{{ errors[key] }}</p>
+  {%- elif hint %}<p class="hint" id="{{ key }}-hint">{{ hint }}</p>{% endif -%}
+{%- endmacro %}
+
+{% macro input(name, label, value, errors, focus, hint=none, type=none, inputmode=none, key=none, show_message=true) %}
+  {%- set key = key or name %}
+    <div class="field">
+      <input id="{{ name }}" name="{{ name }}"{% if type %} type="{{ type }}"{% endif %}{% if inputmode %} inputmode="{{ inputmode }}"{% endif %}{{ _aria(key, errors, hint) }}{% if focus == name %} autofocus{% endif %} placeholder=" " value="{{ value }}">
+      <label for="{{ name }}">{{ label }}</label>
+    </div>
+    {% if show_message %}{{ message(key, errors, hint) }}{% endif %}
+{%- endmacro %}
+
+{% macro select(name, label, options, value, errors, focus, labels=none) %}
+    <div class="field select-field">
+      <select id="{{ name }}" name="{{ name }}"{{ _aria(name, errors, none) }}{% if focus == name %} autofocus{% endif %}>
+        <option value="">Choose…</option>
+        {% for option in options %}
+          <option{% if labels %} value="{{ option }}"{% endif %}{% if value == option %} selected{% endif %}>{{ labels[option] if labels else option }}</option>
+        {% endfor %}
+      </select>
+      <label for="{{ name }}">{{ label }}</label>
+    </div>
+    {{ message(name, errors) }}
+{%- endmacro %}
+

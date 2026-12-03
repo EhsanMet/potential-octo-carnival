@@ -22,8 +22,8 @@ improvement would help most. It asks for two things and then shows a benchmark:
 
 - **The building** (`/`): postal code, living area in m², building age, heating type and windows
   type. The postal code is checked with [Zippopotam.us](https://docs.zippopotam.us/docs/v1/), and
-  the page shows the town, state and coordinates.
-- **The utility bill** (`/bill`): energy carrier, billing period, consumption in kWh and total cost.
+  the next page shows the town and state.
+- **The utility bill** (`/bill`): energy source, billing period, consumption in kWh and total cost.
 - **The results** (`/results`): the building's GEG energy class (A+ to H), a comparison with the
   German average for its heating type (co2online Heizspiegel 2026), and the yearly and monthly
   cost and the price per kWh.
@@ -85,19 +85,20 @@ Press CTRL+C to quit
 
 Then open http://127.0.0.1:5000 in your browser:
 
-1. You see the **Building characteristics** form. Enter postal code `10115`, area `120`, age
-   `40`, heating `Gas`, windows `2 layers` and press **Next**. The **Utility bill** page opens.
-   At the top, a green box says **"Building characteristics saved."** and below it, next to a map pin, you see
-   **10115 Berlin, Berlin** and the coordinates **52.532, 13.3922**.
+1. You see the **Building characteristics** form. Enter postal code `10115`, living area `120`,
+   age `40`, heating `Gas`, windows `Double glazing` and press **Next**. The **Utility bill** page
+   opens. At the top, next to a map pin, you see **10115 Berlin, Berlin**.
 2. Enter `Gas`, from `2025-01-01` to `2025-12-31`, `15000` kWh, cost `1800,00`, and press
-   **Next**. The **Results** page opens with **"Utility bill saved."** at the top. You see
-   **104 kWh per m² per year** and **class D** highlighted on the A+ to H scale, **4 % above the
-   average** for gas heating (120 kWh), and a cost of **150.00 €** per month at **12.0 ct** per kWh.
+   **See results**. The **Results** page opens with one summary line: **Energy class D, 4 % above
+   the average for gas heating** and about **150 € a month**. Below it you see **104 kWh per m² per
+   year** and **class D** highlighted on the A+ to H scale, and a cost of **150,00 €** per month at
+   **12,0 ct** per kWh. Numbers and dates use the German format, like the bill.
 3. Click **Building** in the menu. The form is still filled in with the values you saved in step 1.
 4. Change the postal code to `12000` and press **Next**. It has the right format but doesn't
-   exist, so you stay on the page with **"This postal code doesn't exist. Please check it."** and
-   nothing is saved. A code outside the German range, like `99999`, gives **"Postal code must be a
-   valid German postal code."** instead.
+   exist, so you stay on the page with **"We couldn't find this postal code. Please check the
+   digits."** and nothing is saved. A code outside the German range, like `99999`, gives **"Enter a
+   German postal code with 5 digits, e.g. 10115."** instead. The cursor jumps to the first field
+   with an error.
 
 ## What it does not do yet
 
@@ -117,7 +118,7 @@ Then open http://127.0.0.1:5000 in your browser:
   between midnight and 1–2 a.m. German time, "today" is still yesterday there.
 - **Errors only appear after you press Next.** The forms are checked on the server, not while you
   type (see the ADR below for why).
-- **The town and coordinates aren't saved.** They're only shown once, at the top of the bill page,
+- **The town isn't saved.** They're only shown once, at the top of the bill page,
   after the building form is saved.
 
 ## How I used AI

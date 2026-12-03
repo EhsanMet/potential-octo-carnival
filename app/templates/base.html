@@ -21,6 +21,7 @@
     ::selection { background: rgba(26, 127, 90, .22); }
     a { color: var(--accent-dark); text-underline-offset: .2em; }
     a:hover { color: var(--accent); }
+    h1 { line-height: 1.15; text-wrap: balance; }
     ul { padding-left: 1.25rem; }
     li + li { margin-top: .25rem; }
 
@@ -59,10 +60,20 @@
     }
     .field input:focus + label, .field select:focus + label { color: var(--accent); }
 
-    .error { color: var(--error); margin: .3rem 0 0 .9rem; font-size: .9rem; }
-    .confirmed { background: #e6f4ea; border-radius: var(--radius); padding: .75rem .9rem; margin: 1rem 0 0; }
-    .location { display: flex; gap: .45rem; color: var(--label); margin: .6rem 0 0; padding: 0 .9rem; }
-    .location .icon { flex: none; margin-top: .2rem; color: var(--accent); }
+    /* Under a field: a hint before the first Next, or the error after it (never both). */
+    .error, .hint { margin: .3rem 0 0 .9rem; font-size: .9rem; }
+    .error { color: var(--error); }
+    .hint { color: var(--label); }
+
+    /* The billing period: one legend, two dates side by side, stacked when there's no room. */
+    fieldset { border: 0; margin: 1.25rem 0 0; padding: 0; min-width: 0; }
+    legend { padding: 0; color: var(--ink); font-weight: 600; }
+    .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0 .75rem; }
+    .pair .field { margin-top: .5rem; }
+
+    .flash { border: 1px solid var(--border); border-radius: var(--radius); padding: .75rem .9rem; margin: 1rem 0 0; }
+    .location { display: flex; align-items: center; gap: .45rem; color: var(--label); margin: 1rem 0 0; }
+    .location .icon { flex: none; color: var(--accent); }
 
     button {
       display: block; width: 100%; margin-top: 2rem; padding: .9rem 1.5rem;
@@ -83,29 +94,23 @@
     <a href="{{ url_for('results') }}" {% if request.endpoint == 'results' %}aria-current="page"{% endif %}>Results</a>
   </nav>
   <main>
-  {# One-time messages from the previous page, e.g. "Building characteristics saved." after Next. #}
+  {# One-time messages from the previous step: the town found for the postal code (on the bill page)
+     or why a page sent the user back here (e.g. Results before the forms are filled in). #}
   {% for category, message in get_flashed_messages(with_categories=true) %}
     {% if category == "location" %}
-      {% if message.status == "found" %}
-        <p class="location">
+      <p class="location">
+        {% if message.status == "found" %}
           <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>
           </svg>
-          <span>
-            {{ message.postal_code }} {{ message.place }}, {{ message.state }}<br>
-            {% if message.latitude is not none and message.longitude is not none %}
-              {{ message.latitude }}, {{ message.longitude }}
-            {% else %}
-              Coordinates not available.
-            {% endif %}
-          </span>
-        </p>
-      {% else %}
-        <p class="location">We couldn't verify this postal code right now, so it was accepted based on its format.</p>
-      {% endif %}
+          <span>{{ message.postal_code }} {{ message.place }}, {{ message.state }}</span>
+        {% else %}
+          We couldn't verify this postal code right now, so it was accepted based on its format.
+        {% endif %}
+      </p>
     {% else %}
-      <p class="confirmed">{{ message }}</p>
+      <p class="flash" role="status">{{ message }}</p>
     {% endif %}
   {% endfor %}
 {% block content %}{% endblock %}
