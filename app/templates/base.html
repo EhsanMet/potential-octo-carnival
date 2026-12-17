@@ -12,6 +12,9 @@
       --label: #5f6670;
       --error: #b00020;
       --ink: #1f2328;
+      --surface: #f4f7f5;
+      --surface-border: #d7e2dc;
+      --surface-muted: #4a5952;
       --radius: .6rem;
     }
     body {
@@ -21,15 +24,21 @@
     ::selection { background: rgba(26, 127, 90, .22); }
     a { color: var(--accent-dark); text-underline-offset: .2em; }
     a:hover { color: var(--accent); }
-    h1 { line-height: 1.15; text-wrap: balance; }
+    h1 { margin: 1.35rem 0 .5rem; line-height: 1.15; text-wrap: balance; }
     ul { padding-left: 1.25rem; }
     li + li { margin-top: .25rem; }
 
-    nav { display: flex; gap: 1.25rem; }
-    nav a { color: var(--label); text-decoration: none; }
-    nav a:hover { color: var(--accent); }
-    nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
-    nav a[aria-current="page"] { color: var(--accent); font-weight: bold; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+      gap: .4rem 1.25rem; padding-bottom: .75rem; border-bottom: 1px solid #e6eaed;
+    }
+    nav { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; }
+    .topbar a { color: var(--label); text-decoration: none; }
+    .topbar a:hover { color: var(--accent); }
+    .topbar a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+    .topbar a[aria-current="page"] { color: var(--accent); font-weight: bold; }
+    .topbar .guide-link { font-size: .9rem; }
+    .step-note { margin: 0 0 .5rem; color: var(--label); font-size: .95rem; }
 
     .field { position: relative; margin-top: 1.25rem; }
     .field input, .field select {
@@ -75,24 +84,27 @@
     .location { display: flex; align-items: center; gap: .45rem; color: var(--label); margin: 1rem 0 0; }
     .location .icon { flex: none; color: var(--accent); }
 
-    button {
-      display: block; width: 100%; margin-top: 2rem; padding: .9rem 1.5rem;
-      font-size: 1.1rem; font-weight: bold; font-family: inherit;
+    button, .button {
+      display: block; width: 100%; box-sizing: border-box; margin-top: 2rem; padding: .9rem 1.5rem;
+      font-size: 1.1rem; font-weight: bold; font-family: inherit; text-align: center; text-decoration: none;
       color: #fff; background: var(--accent);
       border: none; border-radius: 999px; cursor: pointer;
       transition: background .15s;
     }
-    button:hover { background: var(--accent-dark); }
-    button:focus-visible { outline: 3px solid var(--accent-dark); outline-offset: 3px; }
+    button:hover, .button:hover { color: #fff; background: var(--accent-dark); }
+    button:focus-visible, .button:focus-visible { outline: 3px solid var(--accent-dark); outline-offset: 3px; }
   </style>
   {% block head %}{% endblock %}
 </head>
 <body>
-  <nav aria-label="Steps">
-    <a href="{{ url_for('building_form') }}" {% if request.endpoint == 'building_form' %}aria-current="page"{% endif %}>Building</a>
-    <a href="{{ url_for('bill_form') }}" {% if request.endpoint == 'bill_form' %}aria-current="page"{% endif %}>Utility bill</a>
-    <a href="{{ url_for('results') }}" {% if request.endpoint == 'results' %}aria-current="page"{% endif %}>Results</a>
-  </nav>
+  <header class="topbar">
+    <nav aria-label="Steps">
+      <a href="{{ url_for('building_form') }}" {% if request.endpoint == 'building_form' %}aria-current="page"{% endif %}>Building</a>
+      <a href="{{ url_for('bill_form') }}" {% if request.endpoint == 'bill_form' %}aria-current="page"{% endif %}>Utility bill</a>
+      <a href="{{ url_for('results') }}" {% if request.endpoint == 'results' %}aria-current="page"{% endif %}>Results</a>
+    </nav>
+    <a class="guide-link" href="{{ url_for('guide') }}" {% if request.endpoint == 'guide' %}aria-current="page"{% endif %}>How it works</a>
+  </header>
   <main>
   {# One-time messages from the previous step: the town found for the postal code (on the bill page)
      or why a page sent the user back here (e.g. Results before the forms are filled in). #}

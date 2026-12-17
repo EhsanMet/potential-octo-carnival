@@ -184,5 +184,26 @@ def results():
     )
 
 
+@app.route("/how-it-works")
+def guide():
+    building = _saved_building()
+    bill = _saved_bill() if building is not None else None
+    if building is not None and bill is not None:
+        next_url = url_for("results")
+        next_label = "View your results"
+    elif building is not None:
+        next_url = url_for("bill_form")
+        next_label = "Continue to your utility bill"
+    else:
+        next_url = url_for("building_form")
+        next_label = "Start with your building"
+    return render_template(
+        "guide.html",
+        geg_classes=GEG_CLASSES,
+        next_url=next_url,
+        next_label=next_label,
+    )
+
+
 if __name__ == "__main__":
     app.run(debug=True)

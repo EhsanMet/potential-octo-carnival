@@ -3,8 +3,43 @@
 
 {% block title %}Building characteristics{% endblock %}
 
+{% block head %}
+  <style>
+    .intro-card {
+      margin: .75rem 0 1.25rem; padding: .9rem 1rem;
+      background: var(--surface); border: 1px solid var(--surface-border); border-radius: var(--radius);
+    }
+    .intro-lede { margin: 0; font-size: .95rem; color: var(--ink); text-wrap: pretty; }
+    .steps-preview { list-style: none; margin: .7rem 0 0; padding: 0; }
+    .steps-preview li {
+      display: grid; grid-template-columns: 1.35rem 1fr; gap: .55rem; align-items: baseline;
+      font-size: .9rem;
+    }
+    .steps-preview li + li { margin-top: .35rem; }
+    .step-num {
+      display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 999px;
+      background: var(--accent); color: #fff; font-size: .75rem; font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .intro-foot {
+      margin: .7rem 0 0; padding-top: .55rem; border-top: 1px solid var(--surface-border);
+      font-size: .85rem; color: var(--surface-muted);
+    }
+  </style>
+{% endblock %}
+
 {% block content %}
   <h1>Building characteristics</h1>
+
+  <section class="intro-card" aria-label="How it works">
+    <p class="intro-lede">Compare your home's heating bill with German reference values — two short steps, no account and nothing uploaded.</p>
+    <ol class="steps-preview">
+      <li><span class="step-num" aria-hidden="true">1</span><span><strong>Building</strong> — enter five basic facts about your home below.</span></li>
+      <li><span class="step-num" aria-hidden="true">2</span><span><strong>Utility bill</strong> — add the billing period, kWh and total cost from one bill.</span></li>
+      <li><span class="step-num" aria-hidden="true">3</span><span><strong>Results</strong> — see your GEG energy class (A+–H), German average comparison and monthly cost.</span></li>
+    </ol>
+    <p class="intro-foot">Germany only · stays in your browser · <a href="{{ url_for('guide') }}">Read the full guide</a></p>
+  </section>
 
   {% set errors = result.errors if result else {} %}
   {% set focus = ["postal_code", "area", "building_age", "heating_type", "windows_type"]|select("in", errors)|first %}

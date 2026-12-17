@@ -5,6 +5,7 @@
 
 {% block content %}
   <h1>Utility bill</h1>
+  <p class="step-note">Step 2 of 2 — copy the totals from one heating bill to calculate your benchmark.</p>
 
   {% set errors = result.errors if result else {} %}
   {% set focus = ["energy_carrier", "billing_period", "consumption_kwh", "total_cost"]|select("in", errors)|first %}

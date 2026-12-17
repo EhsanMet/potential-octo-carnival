@@ -307,3 +307,51 @@ def test_numbers_use_the_german_format(value, decimals, expected):
     from app import de_number
 
     assert de_number(value, decimals) == expected
+
+
+def test_building_page_explains_steps_and_links_to_guide():
+    page = app.test_client().get("/").get_data(as_text=True)
+    assert "no account and nothing uploaded" in page
+    assert "GEG energy class" in page
+    assert "German average" in page
+    assert "monthly cost" in page
+    assert "stays in your browser" in page
+    assert 'href="/how-it-works"' in page
+
+
+def test_all_pages_link_to_guide():
+    client = app.test_client()
+    for path in ["/", "/bill", "/how-it-works"]:
+        page = client.get(path).get_data(as_text=True)
+        assert 'href="/how-it-works"' in page
+    guide_page = client.get("/how-it-works").get_data(as_text=True)
+    assert 'href="/how-it-works" aria-current="page"' in guide_page
+
+
+def test_guide_page_explains_inputs_outputs_and_limits():
+    response = app.test_client().get("/how-it-works")
+    assert response.status_code == 200
+    page = response.get_data(as_text=True)
+    assert "What to have ready" in page
+    for label in ["A+", "A", "B", "C", "D", "E", "F", "G", "H"]:
+        assert f">{label}<" in page
+    assert "Heizspiegel" in page
+    assert "150,00 €" in page
+    assert "Stays in your browser only" in page
+    assert '<em lang="de">Energieausweis</em>' in page
+
+
+def test_guide_cta_follows_user_progress():
+    client = app.test_client()
+    empty_page = client.get("/how-it-works").get_data(as_text=True)
+    assert 'class="button" href="/">Start with your building</a>' in empty_page
+
+    with client.session_transaction() as session:
+        session["building"] = VALID_FORM
+    building_only_page = client.get("/how-it-works").get_data(as_text=True)
+    assert 'class="button" href="/bill">Continue to your utility bill</a>' in building_only_page
+
+    with client.session_transaction() as session:
+        session["bill"] = VALID_BILL
+    ready_page = client.get("/how-it-works").get_data(as_text=True)
+    assert 'class="button" href="/results">View your results</a>' in ready_page

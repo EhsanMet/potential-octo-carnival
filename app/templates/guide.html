@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}How it works{% endblock %}
+
+{% block head %}
+  <style>
+    h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
+    .lede { font-size: 1.05rem; line-height: 1.45; margin: .5rem 0 0; color: var(--ink); text-wrap: pretty; }
+
+    .facts {
+      display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem;
+      margin: 1rem 0 0; padding: .85rem 1rem;
+      background: var(--surface); border: 1px solid var(--surface-border); border-radius: var(--radius);
+      font-size: .92rem;
+    }
+    .facts dt { color: var(--surface-muted); font-weight: 600; }
+    .facts dd { margin: 0; }
+    @media (max-width: 24rem) {
+      .facts { grid-template-columns: 1fr; gap: .15rem; }
+      .facts dd + dt { margin-top: .4rem; }
+    }
+
+    .guide-steps { list-style: none; margin: .75rem 0 0; padding: 0; }
+    .guide-steps li {
+      display: grid; grid-template-columns: 1.5rem 1fr; gap: .65rem; align-items: baseline;
+    }
+    .guide-steps li + li { margin-top: .75rem; }
+    .step-num {
+      display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 999px;
+      background: var(--accent); color: #fff; font-size: .8rem; font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .expect-card {
+      margin-top: .75rem; padding: .9rem 1rem;
+      background: var(--surface); border: 1px solid var(--surface-border); border-radius: var(--radius);
+    }
+    .expect-card > ul { margin: 0; }
+    .scale-preview { display: flex; gap: 2px; list-style: none; margin: .85rem 0 0; padding: 0; }
+    .scale-preview li {
+      flex: 1; padding: .4rem 0; text-align: center; font-weight: bold; font-size: .82rem;
+      color: var(--ink); background: color-mix(in srgb, var(--c) 32%, #fff);
+    }
+    .scale-preview li + li { margin-top: 0; }
+    .scale-preview .c-1 { --c: #1a9641; }
+    .scale-preview .c-2 { --c: #52b151; }
+    .scale-preview .c-3 { --c: #8acc62; }
+    .scale-preview .c-4 { --c: #c4e687; }
+    .scale-preview .c-5 { --c: #fee08b; }
+    .scale-preview .c-6 { --c: #fdae61; }
+    .scale-preview .c-7 { --c: #f46d43; }
+    .scale-preview .c-8 { --c: #d73027; }
+    .scale-preview .c-9 { --c: #a50026; }
+    .caption { color: var(--surface-muted); font-size: .85rem; margin: .4rem 0 0; }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <h1>How it works</h1>
+  <p class="lede">Turn one German heating bill and five facts about your home into a quick, traceable energy benchmark — with no account and no file upload.</p>
+
+  <dl class="facts">
+    <dt>Time</dt><dd>About 2 minutes (2 short forms)</dd>
+    <dt>Coverage</dt><dd>Homes and flats in Germany</dd>
+    <dt>Privacy</dt><dd>Stays in your browser only — no account, no database</dd>
+  </dl>
+
+  <h2>What to have ready</h2>
+  <ul>
+    <li><strong>One recent heating or energy bill</strong> (covering 6 months to 3 years; a full year works best): energy source, billing start and end dates, consumption in kWh, and total cost in €.</li>
+    <li><strong>Five facts about your home:</strong> 5-digit German postal code, living area in m², approximate building age in years, heating type, and window glazing (single, double, or triple).</li>
+  </ul>
+
+  <h2>Step by step</h2>
+  <ol class="guide-steps">
+    <li>
+      <span class="step-num" aria-hidden="true">1</span>
+      <div><strong>Building</strong> — Fill in your home's details and press <strong>Next</strong>. Your postal code is checked via Zippopotam.us (if the lookup is unavailable, any valid 5-digit German code is still accepted).</div>
+    </li>
+    <li>
+      <span class="step-num" aria-hidden="true">2</span>
+      <div><strong>Utility bill</strong> — Type the totals from your printed or PDF bill — nothing is uploaded — and press <strong>See results</strong>.</div>
+    </li>
+    <li>
+      <span class="step-num" aria-hidden="true">3</span>
+      <div><strong>Results</strong> — View your benchmark right away. You can return to <strong>Building</strong> or <strong>Utility bill</strong> anytime to adjust an entry and recalculate.</div>
+    </li>
+  </ol>
+
+  <h2>What you'll see at the end</h2>
+  <div class="expect-card">
+    <ul>
+      <li><strong>GEG energy class (A+ to H):</strong> Your annual energy use per m² of floor area (1,2 × your living area, following GEG § 82) placed on the A+–H scale (GEG § 86, Anlage 10).</li>
+      <li><strong>Comparison with the German average:</strong> Your kWh per m² of living area shown beside a reference average for your heating type (co2online Heizspiegel 2026 values for 250–500 m² multi-family buildings), with the percentage above or below average.</li>
+      <li><strong>Yearly and monthly cost:</strong> Consumption and cost scaled to a full year, estimated monthly cost, and average price per kWh in German number format (for example, 150,00 € a month at 12,0 ct per kWh).</li>
+      <li><strong>When the bill doesn't match the heating:</strong> If the energy source on your bill differs from your heating type (such as a household electricity bill with gas heating), the results page still calculates your costs and marks the benchmark as <strong>Not comparable</strong>.</li>
+    </ul>
+    <ol class="scale-preview" aria-hidden="true">
+      {% for label in geg_classes %}
+        <li class="c-{{ loop.index }}">{{ label }}</li>
+      {% endfor %}
+    </ol>
+    <p class="caption">A+ (up to 30 kWh/m²) is the most efficient, H (over 250 kWh/m²) the least.</p>
+  </div>
+
+  <h2>Privacy and limits</h2>
+  <ul>
+    <li><strong>Nothing stored on a server:</strong> Your inputs live only in a signed session cookie in your browser and disappear when you close the browser or clear cookies.</li>
+    <li><strong>Orientation only:</strong> This is not an official energy certificate (<em lang="de">Energieausweis</em>) and makes no weather or climate adjustment.</li>
+    <li><strong>No renovation advice yet:</strong> The results page shows where your home stands and links to independent German advice (Verbraucherzentrale and dena) if you want next steps.</li>
+    <li><strong>Saved for later features:</strong> Postal code, building age and windows are validated and kept in your session, though the current benchmark calculates only from living area, heating type and your bill.</li>
+  </ul>
+
+  <a class="button" href="{{ next_url }}">{{ next_label }}</a>
+{% endblock %}
