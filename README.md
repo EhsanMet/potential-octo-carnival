@@ -9,7 +9,7 @@ Open the link in your browser and fill in the forms. It runs on Render's free pl
 visit after a quiet period can take up to a minute to load. To run it on your own computer instead,
 see [How to run it](#how-to-run-it).
 
-![The building form after saving postal code 81673: the app shows München, Bayern and its coordinates](docs/Screenshot.png)
+![The Building characteristics page with the step overview, form fields, hints and Next button](docs/Screenshot.png)
 
 _For the Coding with AI course_
 
@@ -21,12 +21,17 @@ This is a web app for people in Germany who want to lower their energy bill but 
 improvement would help most. It asks for two things and then shows a benchmark:
 
 - **The building** (`/`): postal code, living area in m², building age, heating type and windows
-  type. The postal code is checked with [Zippopotam.us](https://docs.zippopotam.us/docs/v1/), and
-  the next page shows the town and state.
+  type, with a brief overview of the steps at the top. The postal code is checked with
+  [Zippopotam.us](https://docs.zippopotam.us/docs/v1/), and the next page shows the town and
+  state.
 - **The utility bill** (`/bill`): energy source, billing period, consumption in kWh and total cost.
 - **The results** (`/results`): the building's GEG energy class (A+ to H), a comparison with the
   German average for its heating type (co2online Heizspiegel 2026), and the yearly and monthly
   cost and the price per kWh.
+- **How it works** (`/how-it-works`): a short user guide covering what to have ready, what the
+  results show, and the app's privacy and limits.
+
+![The Results page showing Energy class D on the A+ to H scale, comparison with the German average, and yearly and monthly costs](docs/Screenshot-results.png)
 
 Suggesting specific improvements is not built yet (see
 [What it does not do yet](#what-it-does-not-do-yet)).
@@ -70,7 +75,7 @@ Stop the app with `Ctrl+C`.
 **The tests:** `python -m pytest` ends with this line (the time will differ):
 
 ```
-============================= 241 passed in 1.14s =============================
+============================= 262 passed in 1.15s =============================
 ```
 
 **The app:** `python app.py` prints:
@@ -85,7 +90,8 @@ Press CTRL+C to quit
 
 Then open http://127.0.0.1:5000 in your browser:
 
-1. You see the **Building characteristics** form. Enter postal code `10115`, living area `120`,
+1. You see the **Building characteristics** form with a short step overview above it (and a
+   **How it works** link in the top bar). Enter postal code `10115`, living area `120`,
    age `40`, heating `Gas`, windows `Double glazing` and press **Next**. The **Utility bill** page
    opens. At the top, next to a map pin, you see **10115 Berlin, Berlin**.
 2. Enter `Gas`, from `2025-01-01` to `2025-12-31`, `15000` kWh, cost `1800,00`, and press
@@ -118,7 +124,7 @@ Then open http://127.0.0.1:5000 in your browser:
   between midnight and 1–2 a.m. German time, "today" is still yesterday there.
 - **Errors only appear after you press Next.** The forms are checked on the server, not while you
   type (see the ADR below for why).
-- **The town isn't saved.** They're only shown once, at the top of the bill page,
+- **The town isn't saved.** It's only shown once, at the top of the bill page,
   after the building form is saved.
 
 ## How I used AI
@@ -144,6 +150,7 @@ specs, and checking and approving every change before it was kept.
 
 ## Where the decisions live
 
+- **Product context:** [PRODUCT.md](PRODUCT.md)
 - **Architecture decisions (ADRs):**
   - [ADR 0001 — Server-rendered Flask forms, validated on the server](docs/adr/0001-server-rendered-flask-forms.md)
   - [ADR 0002 — Static GEG and Heizspiegel reference tables instead of a heat-loss model](docs/adr/0002-static-reference-tables-instead-of-physics-model.md)
